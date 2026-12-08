@@ -1,0 +1,46 @@
+ ◆ MemoryMesh  conflict-aware agent memory               privacy on (parda) · /var/folders/m4/3x1vbd1x20s9l2w_pcx1qbf80000gn/T/tmp.Wq6Gf7Llx3/mesh.db · as tui · ● live
+ 1 Overview │ 2 Facts 20 │ 3 Graph │ 4 Timeline │ 5 Privacy 4 │ 6 Conflicts 1 │ 7 Agents 9 │ 8 Ask │ 9 Teach
+╭ Privacy · what Parda detected, and what agents receive instead ──────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Shield On · Parda scans every value at ingest · values shielded 4 of 20 · raw values sent to agents 0                                                                │
+│ PII kinds  EMAIL 1  NAME 3                                                                                                                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭ Detected in memory ──────────────────────────────────────────────────────────────────────────────────╮╭ Test the shield · s ─────────────────────────────────────────╮
+│  #     slot                      stored locally (detected marke shared with agents           kinds   ││Runs Parda locally and stores nothing.                        │
+│▶ #13   server_b.owner            bob                            [NAME_8]                     NAME    ││                                                              │
+│  #14   server_b.owner            alice                          [NAME_3]                     NAME    ││› Reach Ravi at ravi.kumar@gmail.com or 9876543210, pan:      │
+│  #15   server_b.owner            alice                          [NAME_3]                     NAME    ││ABCDE1234F                                                    │
+│  #20   user_ravi.email           ravi.kumar@gmail.com           [EMAIL_3]                    EMAIL   ││                                                              │
+│                                                                                                      ││Detected                                                      │
+│                                                                                                      ││Reach Ravi at ravi.kumar@gmail.com or 9876543210, pan:        │
+│                                                                                                      ││ABCDE1234F                                                    │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││An agent would receive                                        │
+│                                                                                                      ││[NAME_6] at [EMAIL_3] or [PHONE_2], pan: [PAN_2]              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││NAME  EMAIL  PHONE  PAN                                       │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││Raw values stay on this machine so conflict detection stays   │
+│                                                                                                      ││exact. Every MCP result and every non-console API response is │
+│                                                                                                      ││scrubbed.                                                     │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+│                                                                                                      ││                                                              │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────╯
+ type text · Enter scan with Parda (nothing is stored) · Esc done

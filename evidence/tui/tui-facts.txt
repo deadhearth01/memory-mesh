@@ -1,0 +1,46 @@
+ ◆ MemoryMesh  conflict-aware agent memory               privacy on (parda) · /var/folders/m4/3x1vbd1x20s9l2w_pcx1qbf80000gn/T/tmp.Wq6Gf7Llx3/mesh.db · as tui · ● live
+ 1 Overview │ 2 Facts 20 │ 3 Graph │ 4 Timeline │ 5 Privacy 4 │ 6 Conflicts 1 │ 7 Agents 9 │ 8 Ask │ 9 Teach
+ status all (s)   context all (c)   sort id ↓ (o/r)   as of now (t / [ ])
+╭ Facts · 20 shown of 20 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  #     status      entity.attribute                     value                                             context    source         conf  agent         valid from   │
+│▶ #20   current     user_ravi.email                      ⛨ ravi.kumar@gmail.com                            global     chat           0.80  assistant     2026-02-01   │
+│  #19   current     user_ravi.diet                       eats chicken                                      weekends   chat           0.80  assistant     2026-02-01   │
+│  #18   current     user_ravi.diet                       vegetarian                                        weekdays   chat           0.80  assistant     2026-02-01   │
+│  #17   current     user_ravi.city                       hyderabad                                         global     chat           0.80  assistant     2026-06-01   │
+│  #16   historical  user_ravi.city                       bangalore                                         global     chat           0.80  assistant     2026-01-01   │
+│  #15   current     server_b.owner                       ⛨ alice                                           global     email          0.58  email-agent   2026-04-02   │
+│  #14   merged      server_b.owner                       ⛨ alice                                           global     rumor-bot      0.30  slack-ingest  2026-04-01   │
+│  #13   historical  server_b.owner                       ⛨ bob                                             global     hr-system      0.90  hr-system     2026-01-01   │
+│  #12   quarantined server_a.os                          windows-xp                                        prod       slack-scraper  0.25  slack-ingest  2026-04-10   │
+│  #11   current     server_a.cpu_load                    87%                                               prod       monitoring     0.00  monitoring    2026-03-01   │
+│  #10   rejected    server_a.python_version              2.7                                               prod       slack-scraper  0.30  slack-ingest  2026-03-25   │
+│  #9    historical  server_a.python_version              3.9                                               prod       wiki           0.73  wiki-sync     2025-11-01   │
+│  #8    current     server_a.python_version              3.12.4                                            prod       ops-team       0.94  ops-bot       2026-03-20   │
+│  #7    current     server_a.python_version              3.11                                              staging    ci-pipeline    0.85  ci-agent      2026-03-05   │
+│  #6    historical  server_a.python_version              3.12                                              prod       ops-team       0.91  ops-bot       2026-03-04   │
+│  #5    current     server_a.installed_packages          pandas                                            prod       ops-team       0.91  ops-bot       2026-02-02   │
+│  #4    current     server_a.installed_packages          numpy                                             prod       ops-team       0.91  ops-bot       2026-01-10   │
+│  #3    current     lib_x.compatible_with_server_a       true                                              prod       ci-pipeline    0.85  claude-code   2026-01-20   │
+│  #2    current     server_a.os                          ubuntu-22.04                                      prod       ops-team       0.90  ops-bot       2026-01-10   │
+│  #1    historical  server_a.python_version              3.10                                              prod       ops-team       0.94  ops-bot       2026-01-10   │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ select · Enter inspect · s status · c context · o sort · r reverse · t/[ ] time travel · e export CSV · / search

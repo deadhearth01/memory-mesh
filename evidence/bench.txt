@@ -1,0 +1,22 @@
+# generated 2026-12-08T17:46:16Z on Darwin arm64 by scripts/evidence.sh
+
+$ mm bench
+MemoryMesh benchmark (all numbers measured on this machine, this run)
+
+  question                                     expected       append     latest     MemoryMesh
+  server_a.python_version@prod now [update+refinement] 3.12.4         wrong      ok         ok        
+  server_a.python_version@staging now [context] 3.11           wrong      wrong      ok        
+  server_a.python_version@prod 2026-02-01 [temporal] 3.10           wrong      wrong      ok        
+  server_a.python_version@prod 2026-03-10 [temporal] 3.12           wrong      wrong      ok        
+  server_a.python_version@prod 2025-12-01 [late backfill] 3.9            wrong      wrong      ok        
+  server_a.os@prod now [unreliable source]     ubuntu-22.04   wrong      wrong      ok        
+  server_b.owner@global now [corroboration]    alice          wrong      ok         ok        
+  user_ravi.city@global now [update]           hyderabad      wrong      ok         ok        
+  user_ravi.diet@weekdays now [context]        vegetarian     wrong      wrong      ok        
+  user_ravi.diet@weekends now [context]        eats chicken   wrong      ok         ok        
+
+  accuracy: append-only 0/10 (ambiguous = wrong) · latest-wins 4/10 · MemoryMesh 10/10
+
+  synthetic load: 20000 claims ingested in 0.88s -> 22657 claims/s (decide+apply+log, transactional)
+  recall: 2000 context-aware queries in 0.037s -> 0.019 ms/query (0 LLM calls)
+

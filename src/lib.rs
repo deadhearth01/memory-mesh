@@ -47,4 +47,5 @@ pub mod mcp;
 pub mod privacy;
 pub mod query;
 pub mod setup;
+pub mod tui;
 pub mod web;

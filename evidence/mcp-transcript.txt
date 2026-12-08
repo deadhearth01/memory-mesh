@@ -1,0 +1,34 @@
+# generated 2026-12-08T17:46:28Z on Darwin arm64 by scripts/evidence.sh
+
+Raw JSON-RPC 2.0 over stdio: each request sent to `mm mcp --agent evidence-agent`, then the server's response.
+
+→ {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"evidence","version":"1"}}}
+← {"id":1,"jsonrpc":"2.0","result":{"capabilities":{"tools":{}},"instructions":"MemoryMesh is the default long-term memory on this machine, shared by every agent the user runs. Conflict-aware: use `remember` for every durable fact you learn (one atomic subject/attribute/value each, with context, source and valid_from when known). Use `recall` before answering questions about remembered entities; respect warnings about stale or quarantined information.","protocolVersion":"2025-06-18","serverInfo":{"name":"memorymesh","version":"0.1.0"}}}
+
+→ {"jsonrpc":"2.0","method":"notifications/initialized"}
+← (notification: no response, as the spec requires)
+
+→ {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+← {"id":2,"jsonrpc":"2.0","result":{"tools":[{"description":"Store a fact in conflict-aware memory. Extract ONE atomic fact: subject (entity), attribute, value. MemoryMesh decides NEW / DUPLICATE / MODIFY / REPLACE / COEXIST / BACKFILL / QUARANTINE, keeps history, tracks provenance & trust, and cascades staleness to dependent facts.","inputSchema":{"properties":{"attribute":{"description":"property, e.g. 'python_version', 'city'","type":"string"},"context":{"description":"scope where the fact holds, e.g. 'prod', 'staging', 'weekends' (default 'global')","type":"string"},"depends_on":{"description":"slots this fact relies on: 'subject.attribute@context'","items":{"type":"string"},"type":"array"},"half_life_days":{"description":"volatility: confidence half-life for this attribute","type":"number"},"multi":{"description":"attribute may hold many values at once","type":"boolean"},"source":{"description":"where the info came from, e.g. 'ops-team', 'user', 'slack'","type":"string"},"subject":{"description":"entity, e.g. 'server_a' or 'user_ravi'","type":"string"},"trust":{"description":"initial trust of a NEW source 0..1 (learned afterwards)","type":"number"},"valid_from":{"description":"when it became true (YYYY-MM-DD or RFC3339); default now","type":"string"},"value":{"type":"string"}},"required":["subject","attribute","value"],"type":"object"},"name":"remember"},{"description":"Get what is believed about subject.attribute (optionally in a context and/or as of a past date), with confidence, provenance, history and warnings (stale / quarantined / decayed).","inputSchema":{"properties":{"as_of":{"description":"YYYY-MM-DD for time travel","type":"string"},"attribute":{"type":"string"},"context":{"type":"string"},"subject":{"type":"string"}},"required":["subject","attribute"],"type":"object"},"name":"recall"},{"description":"Find current memories whose subject/attribute/value/context contains the text.","inputSchema":{"properties":{"query":{"type":"string"}},"required":["query"],"type":"object"},"name":"search"},{"description":"Explain a fact: provenance, verdict reasoning, lineage over time, dependencies and audit events.","inputSchema":{"properties":{"fact_id":{"type":"integer"}},"required":["fact_id"],"type":"object"},"name":"why"},{"description":"List open problems: quarantined (unverified) claims and stale facts needing re-verification.","inputSchema":{"properties":{},"type":"object"},"name":"conflicts"}]}}
+
+→ {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"remember","arguments":{"subject":"deploy","attribute":"region","value":"ap-south-1","context":"prod","source":"ops-team","trust":0.9}}}
+← {"id":3,"jsonrpc":"2.0","result":{"content":[{"text":"NEW #21 deploy.region@prod = 'ap-south-1'\nreason: first fact for this slot","type":"text"}]}}
+
+→ {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"remember","arguments":{"subject":"deploy","attribute":"region","value":"us-east-1","context":"prod","source":"rumor-bot","trust":0.2}}}
+← {"id":4,"jsonrpc":"2.0","result":{"content":[{"text":"QUARANTINE #22 deploy.region@prod = 'us-east-1'\nreason: source 'rumor-bot' (trust 0.36) contradicts #21 backed by 'ops-team' (trust 0.92); held until independently corroborated","type":"text"}]}}
+
+→ {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"recall","arguments":{"subject":"deploy","attribute":"region","context":"prod"}}}
+← {"id":5,"jsonrpc":"2.0","result":{"content":[{"text":"deploy.region@prod  (now)\n  => ap-south-1  [current] @prod  confidence 0.92  | source 'ops-team' (trust 0.92) via evidence-agent/mcp | valid 2026-12-08 -> now\n  timeline:\n    #21   current     ap-south-1               @prod       2026-12-08 -> now         NEW\n    #22   quarantined us-east-1                @prod       2026-12-08 -> now         QUARANTINE\n  ! unverified claim 'us-east-1' from 'rumor-bot' (trust 0.36) is quarantined, not believed\n","type":"text"}]}}
+
+→ {"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"conflicts","arguments":{}}}
+← {"id":6,"jsonrpc":"2.0","result":{"content":[{"text":"#12 server_a.os@prod = 'windows-xp' [quarantined] source 'slack-scraper' — source 'slack-scraper' (trust 0.25) contradicts #2 backed by 'ops-team' (trust 0.90); held until independently corroborated\n#22 deploy.region@prod = 'us-east-1' [quarantined] source 'rumor-bot' — source 'rumor-bot' (trust 0.36) contradicts #21 backed by 'ops-team' (trust 0.92); held until independently corroborated\n","type":"text"}]}}
+
+→ {"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"search","arguments":{"query":"deploy"}}}
+← {"id":7,"jsonrpc":"2.0","result":{"content":[{"text":"#21 deploy.region@prod = 'ap-south-1' [current] conf 0.92\n","type":"text"}]}}
+
+→ [{"jsonrpc":"2.0","id":8,"method":"ping"},{"jsonrpc":"2.0","id":9,"method":"no/such/method"}]
+← [{"id":8,"jsonrpc":"2.0","result":{}},{"error":{"code":-32601,"message":"method not found: no/such/method"},"id":9,"jsonrpc":"2.0"}]
+
+→ this is not json
+← {"error":{"code":-32700,"message":"expected ident at line 1 column 2"},"id":null,"jsonrpc":"2.0"}
+

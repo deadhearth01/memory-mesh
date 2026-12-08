@@ -1,0 +1,18 @@
+$ mm doctor          # 2026-12-08, Apple M4, memorymesh 0.1.0
+MemoryMesh doctor: a live MCP handshake with each agent's configured command
+
+  ✔ Claude Code     working · 5 tools · 9 ms · ~/.claude.json
+  ✔ Claude Desktop  working · 5 tools · 7 ms · ~/Library/Application Support/Claude/claude_desktop_config.json
+  ✔ Cursor          working · 5 tools · 8 ms · ~/.cursor/mcp.json
+  ✔ Windsurf        working · 5 tools · 5 ms · ~/.codeium/windsurf/mcp_config.json
+  ✔ Gemini CLI      working · 5 tools · 6 ms · ~/.gemini/settings.json
+  ✔ Codex CLI       working · 5 tools · 5 ms · ~/.codex/config.toml
+
+Agents read their MCP config at startup: restart an agent after `mm setup`.
+
+# What each check does: read the agent's own config file, launch exactly the configured
+# command (mm mcp --agent <name>) against a throw-away database, then send
+# initialize -> notifications/initialized -> tools/list -> tools/call recall.
+# "working" = serverInfo.name is memorymesh, 5 tools listed, and the recall call succeeded.
+# An earlier run the same evening measured 21, 6, 6, 5, 7 and 7 ms (range 5-21 ms).
+# Home directory shortened to ~ in this copy.

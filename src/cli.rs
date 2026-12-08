@@ -4,7 +4,7 @@
 //! MCP server, web console and agent setup.
 
 use crate::engine::{self, Claim};
-use crate::{db, demo, mcp, privacy, query, setup, web};
+use crate::{db, demo, mcp, privacy, query, setup, tui, web};
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
@@ -21,8 +21,9 @@ struct Cli {
     /// Agent name recorded for provenance (or $MEMORYMESH_AGENT)
     #[arg(long, global = true)]
     agent: Option<String>,
+    /// Command to run. With none, `mm` opens the terminal console (or prints help when not on a terminal)
     #[command(subcommand)]
-    cmd: Cmd,
+    cmd: Option<Cmd>,
 }
 
 #[derive(Subcommand)]
@@ -103,12 +104,19 @@ enum Cmd {
     },
     /// Run as an MCP server on stdio (for Claude Code, Claude Desktop, Cursor, Codex …)
     Mcp,
-    /// Auto-register MemoryMesh (MCP) in every coding agent installed on this machine
+    /// Connect every coding agent on this machine and make MemoryMesh its default memory
     Setup {
         /// Show what would change without writing anything
         #[arg(long)]
         dry_run: bool,
+        /// Register the MCP server only; leave the agents' instruction files untouched
+        #[arg(long)]
+        no_memory_rules: bool,
     },
+    /// Check every agent integration with a live MCP handshake
+    Doctor,
+    /// Open the terminal console (same controls as the web console); also what bare `mm` does
+    Tui,
     /// Print how to connect an agent (claude-code | claude-desktop | cursor | codex | http | cli)
     Connect {
         #[arg(default_value = "all")]
@@ -137,6 +145,13 @@ fn agent_name(cli: &Cli) -> String {
         .clone()
         .or_else(|| std::env::var("MEMORYMESH_AGENT").ok())
         .unwrap_or_else(|| "cli-user".into())
+}
+
+fn tui_agent(cli: &Cli) -> String {
+    cli.agent
+        .clone()
+        .or_else(|| std::env::var("MEMORYMESH_AGENT").ok())
+        .unwrap_or_else(|| "tui".into())
 }
 
 fn connect_help(target: &str) {
@@ -174,7 +189,15 @@ fn run() -> db::Res<()> {
         std::env::set_var("MEMORYMESH_DB", p);
     }
     let agent = agent_name(&cli);
-    match &cli.cmd {
+    let Some(cmd) = &cli.cmd else {
+        use std::io::IsTerminal;
+        if std::io::stdin().is_terminal() && std::io::stdout().is_terminal() {
+            return tui::run(&tui_agent(&cli));
+        }
+        <Cli as clap::CommandFactory>::command().print_help()?;
+        return Ok(());
+    };
+    match cmd {
         Cmd::Remember {
             subject,
             attribute,
@@ -357,7 +380,12 @@ fn run() -> db::Res<()> {
                 .or_else(|| std::env::var("MEMORYMESH_AGENT").ok()),
         )?,
         Cmd::Connect { target } => connect_help(target),
-        Cmd::Setup { dry_run } => setup::run(*dry_run)?,
+        Cmd::Setup {
+            dry_run,
+            no_memory_rules,
+        } => setup::run(*dry_run, !*no_memory_rules)?,
+        Cmd::Doctor => setup::doctor_cli()?,
+        Cmd::Tui => tui::run(&tui_agent(&cli))?,
         Cmd::Demo { fresh } => {
             let conn = db::open()?;
             if *fresh {

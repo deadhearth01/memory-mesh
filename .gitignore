@@ -3,3 +3,6 @@
 *.db-wal
 *.db-shm
 .DS_Store
+
+# personal submission answers (email, phone) stay local
+submissions/SUBMISSION-FORM.md

@@ -1,0 +1,46 @@
+ ◆ MemoryMesh  conflict-aware agent memory               privacy on (parda) · /var/folders/m4/3x1vbd1x20s9l2w_pcx1qbf80000gn/T/tmp.Wq6Gf7Llx3/mesh.db · as tui · ● live
+ 1 Overview │ 2 Facts 20 │ 3 Graph │ 4 Timeline │ 5 Privacy 4 │ 6 Conflicts 1 │ 7 Agents 10 │ 8 Ask │ 9 Teach
+╭ Teach a fact ────────────────────────────╮╭ Live verdict preview ────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Entity                                   ││If stored now:   REPLACE   server_a.python_version@prod = 3.13                                                            │
+│   server_a                               ││                                                                                                                          │
+│ Attribute                                ││Why  newer information (valid from 2026-12-08) from 'ops-team' (trust 0.92) supersedes #8 '3.12.4'; old value kept as     │
+│   python_version                         ││history                                                                                                                   │
+│ Value                                    ││Source trust 0.92                                                                                                         │
+│   3.13                                   ││                                                                                                                          │
+│ Context                                  ││  ↳ moves #8 to history                                                                                                   │
+│   prod                                   ││  ↳ marks stale (dependency cascade): #3                                                                                  │
+│ Valid from                               ││                                                                                                                          │
+│   —                                      ││Enter stores it as agent 'tui'. Nothing is written until then.                                                            │
+│ Source                                   ││                                                                                                                          │
+│ › ops-team                               ││                                                                                                                          │
+│ Trust for a new source (0-1)             ││                                                                                                                          │
+│   —                                      ││                                                                                                                          │
+│ Depends on (slot, slot …)                ││                                                                                                                          │
+│   —                                      ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+╰──────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓/Tab field · → complete · Enter store · Ctrl+L clear · Esc leave form

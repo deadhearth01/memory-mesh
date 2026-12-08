@@ -1,0 +1,21 @@
+Both tool calls worked. Here is the exact text each one returned.
+
+**1) `mcp__memorymesh__recall`** (`server_a` / `python_version` / `prod`):
+
+```
+server_a.python_version@prod  (now)
+  => 3.12.4  [current] @prod  confidence 0.94 (1 corroborations)  | source 'ops-team' (trust 0.91) via ops-bot/cli | valid 2026-03-20 -> now
+  timeline:
+    #9    historical  3.9                      @prod       2025-11-01 -> 2026-01-10  BACKFILL
+    #1    historical  3.10                     @prod       2026-01-10 -> 2026-03-04  NEW
+    #6    historical  3.12                     @prod       2026-03-04 -> 2026-03-20  REPLACE
+    #8    current     3.12.4                   @prod       2026-03-20 -> now         MODIFY
+    #10   rejected    2.7                      @prod       2026-03-25 -> now         QUARANTINE
+```
+
+**2) `mcp__memorymesh__remember`** (`claude_check` / `status` = `connected`, source `claude-code-test`):
+
+```
+NEW #24 claude_check.status@global = 'connected'
+reason: first fact for this slot
+```

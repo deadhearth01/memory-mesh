@@ -1,0 +1,159 @@
+Reading additional input from stdin...
+2026-12-08T17:15:00.898757Z ERROR codex_core::session::session: failed to load skill /Users/jagadeeshpotupureddy/.agents/skills/azure-app-onboard/deploy/SKILL.md: missing YAML frontmatter delimited by ---
+2026-12-08T17:15:00.898785Z ERROR codex_core::session::session: failed to load skill /Users/jagadeeshpotupureddy/.agents/skills/azure-app-onboard/prepare/SKILL.md: missing YAML frontmatter delimited by ---
+2026-12-08T17:15:00.898789Z ERROR codex_core::session::session: failed to load skill /Users/jagadeeshpotupureddy/.agents/skills/azure-app-onboard/scaffold/SKILL.md: missing YAML frontmatter delimited by ---
+2026-12-08T17:15:00.898793Z ERROR codex_core::session::session: failed to load skill /Users/jagadeeshpotupureddy/.agents/skills/twilio/twilio-agent-connect/SKILL.md: missing YAML frontmatter delimited by ---
+2026-12-08T17:15:00.965469Z  WARN codex_mcp_startup: MCP server unavailable server_name="tinyfish" reason="initialization failed"
+OpenAI Codex v0.174.0
+--------
+workdir: /Volumes/SSD_1TB/DEV/hackathons/spectov/memorymesh
+model: gpt-6.2-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: high
+reasoning summaries: none
+session id: 01a256a6-c927-7931-9c79-7481210b50e5
+--------
+user
+You are testing an MCP memory server called memorymesh. Do exactly these steps using ONLY the memorymesh MCP tools (no shell commands, no file edits):
+1. Call remember with subject='customer_priya', attribute='email', value='priya.sharma@example.com', source='crm-import', context='global'.
+2. Call remember with subject='customer_priya', attribute='phone', value='+91 98765 43210', source='crm-import'.
+3. Call remember with subject='customer_priya', attribute='pan', value='ABCDE1234F', source='crm-import'.
+4. Call recall for subject='customer_priya' attribute='email'.
+5. Call search with query='customer_priya'.
+Then print a section titled RAW TOOL OUTPUTS containing the exact text each tool call returned, verbatim, in order, each under a heading with the tool name. Finally answer in one line: did any tool output contain the literal email address, phone number or PAN you sent? Do not guess; base it only on the tool outputs.
+2026-12-08T17:15:01.978125Z  WARN codex_mcp_startup: MCP server unavailable server_name="supabase" reason="startup still pending; omitted from this turn"
+2026-12-08T17:15:01.987068Z  WARN codex_mcp_startup: MCP server unavailable server_name="posthog" reason="startup still pending; omitted from this turn"
+2026-12-08T17:15:02.000340Z  WARN codex_mcp_startup: MCP server unavailable server_name="tinyfish" reason="initialization failed"
+warning: `[features].multi_agent` is deprecated. It still controls the V1 fallback. `[agents].enabled = false` disables subagent tools even when the model selects a subagent version, unless `[features].multi_agent_v2` is enabled.
+warning: `[features].multi_agent` is deprecated. It still controls the V1 fallback. `[agents].enabled = false` disables subagent tools even when the model selects a subagent version, unless `[features].multi_agent_v2` is enabled.
+hook: SessionStart
+hook: SessionStart Completed
+hook: UserPromptSubmit
+hook: UserPromptSubmit Completed
+codex
+I’ll run the five MemoryMesh calls in order and check their returned text for exact matches.
+mcp: memorymesh/remember started
+hook: PermissionRequest
+hook: PermissionRequest Completed
+mcp: memorymesh/remember (completed)
+hook: PostToolUse
+hook: PostToolUse Completed
+mcp: memorymesh/remember started
+hook: PermissionRequest
+hook: PermissionRequest Completed
+mcp: memorymesh/remember (completed)
+hook: PostToolUse
+hook: PostToolUse Completed
+mcp: memorymesh/remember started
+hook: PermissionRequest
+hook: PermissionRequest Completed
+mcp: memorymesh/remember (completed)
+hook: PostToolUse
+hook: PostToolUse Completed
+mcp: memorymesh/recall started
+hook: PermissionRequest
+hook: PermissionRequest Completed
+mcp: memorymesh/recall (completed)
+hook: PostToolUse
+hook: PostToolUse Completed
+mcp: memorymesh/search started
+hook: PermissionRequest
+hook: PermissionRequest Completed
+mcp: memorymesh/search (completed)
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+## RAW TOOL OUTPUTS
+
+### remember
+
+```text
+NEW #21 customer_priya.email@global = '[EMAIL_4]'
+reason: first fact for this slot
+privacy: PII (EMAIL) shielded by parda; raw value stays local
+```
+
+### remember
+
+```text
+NEW #22 customer_priya.phone@global = '[PHONE_1]'
+reason: first fact for this slot
+privacy: PII (PHONE) shielded by parda; raw value stays local
+```
+
+### remember
+
+```text
+NEW #23 customer_priya.pan@global = 'ABCDE1234F'
+reason: first fact for this slot
+```
+
+### recall
+
+```text
+customer_priya.email@*  (now)
+  => [EMAIL_4]  [current] @global  confidence 0.50  | source 'crm-import' (trust 0.50) via codex/mcp | valid 2026-12-08 -> now  [PII shielded: EMAIL]
+  timeline:
+    #21   current     [EMAIL_4]                @global     2026-12-08 -> now         NEW
+```
+
+### search
+
+```text
+#21 customer_priya.email@global = '[EMAIL_4]' [current] conf 0.50
+#23 customer_priya.pan@global = 'ABCDE1234F' [current] conf 0.50
+#22 customer_priya.phone@global = '[PHONE_1]' [current] conf 0.50
+```
+
+Yes. Only the literal PAN appeared, in the third `remember` output and the `search` output.
+2026-12-08T17:15:48.656514Z ERROR codex_mcp::connection_manager: MCP tool call failed during startup server=node_repl tool="turn_ended"
+2026-12-08T17:15:48.659442Z ERROR codex_mcp::connection_manager: MCP tool call failed during startup server=cua_repl (environment local) tool="turn_ended"
+hook: Stop
+hook: Stop Completed
+tokens used
+12,848
+## RAW TOOL OUTPUTS
+
+### remember
+
+```text
+NEW #21 customer_priya.email@global = '[EMAIL_4]'
+reason: first fact for this slot
+privacy: PII (EMAIL) shielded by parda; raw value stays local
+```
+
+### remember
+
+```text
+NEW #22 customer_priya.phone@global = '[PHONE_1]'
+reason: first fact for this slot
+privacy: PII (PHONE) shielded by parda; raw value stays local
+```
+
+### remember
+
+```text
+NEW #23 customer_priya.pan@global = 'ABCDE1234F'
+reason: first fact for this slot
+```
+
+### recall
+
+```text
+customer_priya.email@*  (now)
+  => [EMAIL_4]  [current] @global  confidence 0.50  | source 'crm-import' (trust 0.50) via codex/mcp | valid 2026-12-08 -> now  [PII shielded: EMAIL]
+  timeline:
+    #21   current     [EMAIL_4]                @global     2026-12-08 -> now         NEW
+```
+
+### search
+
+```text
+#21 customer_priya.email@global = '[EMAIL_4]' [current] conf 0.50
+#23 customer_priya.pan@global = 'ABCDE1234F' [current] conf 0.50
+#22 customer_priya.phone@global = '[PHONE_1]' [current] conf 0.50
+```
+
+Yes. Only the literal PAN appeared, in the third `remember` output and the `search` output.

@@ -1,0 +1,46 @@
+ ◆ MemoryMesh  conflict-aware agent memory               privacy on (parda) · /var/folders/m4/3x1vbd1x20s9l2w_pcx1qbf80000gn/T/tmp.Wq6Gf7Llx3/mesh.db · as tui · ● live
+ 1 Overview │ 2 Facts 20 │ 3 Graph │ 4 Timeline │ 5 Privacy 4 │ 6 Conflicts 1 │ 7 Agents 10 │ 8 Ask │ 9 Teach
+╭ Recall a belief ─────────────────────────╮╭ Answer ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Entity                                   ││slot server_a.python_version@prod   as of now                                                                             │
+│   server_a                               ││                                                                                                                          │
+│ Attribute                                ││  3.12.4                                                                                                                  │
+│   python_version                         ││  #8 · confidence 0.94 (effective 0.94) · source ops-team · context prod · since 2026-03-20                               │
+│ Context                                  ││                                                                                                                          │
+│ › prod                                   ││History in valid time                                                                                                     │
+│ As of (YYYY-MM-DD)                       ││  2025-11-01 → 2026-01-10 3.9                      historical · wiki · #9                                                 │
+│   —                                      ││  2026-01-10 → 2026-03-04 3.10                     historical · ops-team · #1                                             │
+│                                          ││  2026-03-04 → 2026-03-20 3.12                     historical · ops-team · #6                                             │
+│                                          ││  2026-03-20 → now        3.12.4                   current · ops-team · #8                                                │
+│                                          ││  2026-03-25 → now        2.7                      rejected · slack-scraper · #10                                         │
+│                                          ││                                                                                                                          │
+│                                          ││What an agent receives over MCP                                                                                           │
+│                                          ││  server_a.python_version@prod  (now)                                                                                     │
+│                                          ││    => 3.12.4  [current] @prod  confidence 0.94 (1 corroborations)  | source 'ops-team' (trust 0.91) via ops-bot/cli |    │
+│                                          ││valid 2026-03-20 -> now                                                                                                   │
+│                                          ││    timeline:                                                                                                             │
+│                                          ││      #9    historical  3.9                      @prod       2025-11-01 -> 2026-01-10  BACKFILL                           │
+│                                          ││      #1    historical  3.10                     @prod       2026-01-10 -> 2026-03-04  NEW                                │
+│                                          ││      #6    historical  3.12                     @prod       2026-03-04 -> 2026-03-20  REPLACE                            │
+│                                          ││      #8    current     3.12.4                   @prod       2026-03-20 -> now         MODIFY                             │
+│                                          ││      #10   rejected    2.7                      @prod       2026-03-25 -> now         QUARANTINE                         │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+╰──────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓/Tab field · → complete · Enter recall · Ctrl+L clear · Esc leave form

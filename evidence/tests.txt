@@ -1,0 +1,92 @@
+# generated 2026-12-08T17:46:03Z on Darwin arm64 by scripts/evidence.sh
+
+     Running unittests src/lib.rs (target/release/deps/memorymesh-a0afc6d786503d08)
+test tui::tests::input_edits_unicode_safely ... ok
+test tui::tests::redaction_alignment_marks_only_the_detected_spans ... ok
+test engine::tests::backfill_splits_covering_history ... ok
+test privacy::tests::scrubs_every_string_including_escaped_json ... ok
+test engine::tests::deterministic_decision ... ok
+test engine::tests::decision_table ... ok
+test engine::tests::helpers ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (target/release/deps/memorymesh-b296fc4e3ee771cc)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/bin/mm.rs (target/release/deps/mm-64823dc2a25a4d53)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/challenge.rs (target/release/deps/challenge-10bc9c013ba77b99)
+test multi_valued_attributes_coexist ... ok
+test invalid_input_is_rejected_without_side_effects ... ok
+test duplicates_corroborate_instead_of_appending ... ok
+test low_trust_rewrite_of_history_is_quarantined ... ok
+test ps_example_python_migration_is_not_appended ... ok
+test provenance_is_complete ... ok
+test identifiers_are_normalised ... ok
+test quarantine_needs_independent_corroboration ... ok
+test context_aware_retrieval ... ok
+test replace_modify_coexist_reject ... ok
+test dependency_cascade_is_transitive_and_recoverable ... ok
+test volatile_facts_decay_and_ask_for_reverification ... ok
+test demo_exercises_every_verdict ... ok
+test temporal_reasoning_with_late_and_out_of_order_information ... ok
+test source_trust_is_learned_from_outcomes ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/cli.rs (target/release/deps/cli-8d6db07238d48327)
+test connect_prints_instructions_for_every_agent ... ok
+test mcp_over_real_stdio ... ok
+test remember_json_and_errors ... ok
+test demo_then_query_with_both_binaries ... ok
+test setup_detects_and_configures_agents_safely ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.54s
+     Running tests/invariants.rs (target/release/deps/invariants-a22096f1c3a90a13)
+test replaying_the_same_stream_gives_the_same_memory ... ok
+test thirty_thousand_conflicting_claims_keep_memory_consistent ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.23s
+     Running tests/mcp.rs (target/release/deps/mcp-4fef23c14296358f)
+test pinned_agent_name_wins_over_client_info ... ok
+test full_mcp_session ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/pov.rs (target/release/deps/pov-d5457219e5e8f4c4)
+test mcp_stdio_handles_batches_crlf_and_garbage ... ok
+test mcp_server_survives_bad_clients ... ok
+test invalid_times_and_trust_are_rejected_cleanly ... ok
+test blocked_agents_are_refused_everywhere ... ok
+test preview_is_a_true_dry_run ... ok
+test agents_disagree_and_memory_resolves_it_with_provenance ... ok
+test hostile_and_unusual_input_is_stored_literally ... ok
+test databases_from_older_versions_are_migrated ... ok
+test every_agent_client_and_protocol_version_works ... ok
+test raw_pii_never_reaches_an_mcp_agent ... ok
+test reviewer_accepts_rejects_and_reverifies ... ok
+test replaying_the_same_claim_never_inflates_confidence ... ok
+test many_agents_writing_concurrently_lose_nothing ... ok
+test write_cost_does_not_grow_with_memory_size ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+     Running tests/privacy.rs (target/release/deps/privacy-5ee1bee232228608)
+test pii_is_shielded_from_cloud_agents_but_reasoned_on_locally ... ok
+test attribute_context_lets_parda_catch_identifiers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.53s
+     Running tests/setup.rs (target/release/deps/setup-85a6693ceb0c6e76)
+test a_missing_file_and_folder_are_created ... ok
+test an_outdated_block_is_refreshed_in_place ... ok
+test rules_are_added_once_and_keep_the_users_own_instructions ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tui.rs (target/release/deps/tui-3407b9fab7654f1f)
+test agents_are_blocked_and_allowed_from_the_terminal ... ok
+test global_search_jumps_to_a_fact_by_id_and_ctrl_c_quits ... ok
+test accepting_a_held_claim_makes_it_the_belief ... ok
+test inspector_explains_a_fact_and_reject_lowers_trust ... ok
+test privacy_view_marks_detected_spans_and_shows_what_agents_get ... ok
+test ask_recalls_now_in_the_past_and_shows_what_agents_receive ... ok
+test facts_filters_search_sort_and_time_travel ... ok
+test teach_previews_without_writing_then_stores_and_cascades ... ok
+test every_view_renders_real_data_at_any_size ... ok
+test live_refresh_shows_writes_from_other_agents ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.64s
+     Running tests/web.rs (target/release/deps/web-6d77ff512d852a4b)
+test privacy_redaction_for_non_console_clients ... ok
+test security_model ... ok
+test console_and_rest_api ... ok
+test console_manages_agents_and_conflicts ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test src/lib.rs - (line 9) - compile ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s

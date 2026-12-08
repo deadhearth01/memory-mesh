@@ -1,0 +1,46 @@
+ ◆ MemoryMesh  conflict-aware agent memory               privacy on (parda) · /var/folders/m4/3x1vbd1x20s9l2w_pcx1qbf80000gn/T/tmp.Wq6Gf7Llx3/mesh.db · as tui · ● live
+ 1 Overview │ 2 Facts 20 │ 3 Graph │ 4 Timeline │ 5 Privacy 4 │ 6 Conflicts 1 │ 7 Agents 9 │ 8 Ask │ 9 Teach
+╭ Connected agents · 9 known · Space blocks / allows ──────────────────────────────────────╮╭ Integrations · h health check · c connect all ───────────────────────────╮
+│  agent                                        via       ops   facts  active    access    ││ Claude Code    Connected                                                 │
+│▶ assistant                                    mcp       5     5      just now  ● Allowed ││   /Users/jagadeeshpotupureddy/.claude.json                               │
+│  email-agent                                  mcp       1     1      just now  ● Allowed ││ Claude Desktop Connected                                                 │
+│  slack-ingest                                 http      3     3      just now  ● Allowed ││   /Users/jagadeeshpotupureddy/Library/Application Support/Cla…           │
+│  hr-system                                    http      1     1      just now  ● Allowed ││ Cursor         Connected                                                 │
+│  claude-code                                  mcp       2     1      just now  ● Allowed ││   /Users/jagadeeshpotupureddy/.cursor/mcp.json                           │
+│  monitoring                                   http      1     1      just now  ● Allowed ││ Windsurf       Connected                                                 │
+│  wiki-sync                                    mcp       3     1      just now  ● Allowed ││   /Users/jagadeeshpotupureddy/.codeium/windsurf/mcp_config.js…           │
+│  ops-bot                                      cli       6     6      just now  ● Allowed ││ Gemini CLI     Connected                                                 │
+│  ci-agent                                     mcp       1     1      just now  ● Allowed ││   /Users/jagadeeshpotupureddy/.gemini/settings.json                      │
+│                                                                                          ││ Codex CLI      Connected                                                 │
+│                                                                                          ││   /Users/jagadeeshpotupureddy/.codex/config.toml                         │
+│                                                                                          │╰──────────────────────────────────────────────────────────────────────────╯
+│                                                                                          │╭ Source trust · α+1 corroborated, β+2 refuted ────────────────────────────╮
+│                                                                                          ││ monitoring        ████████████████████████████████████████████ 0.95      │
+│                                                                                          ││ ops-team          ██████████████████████████████████████████ 0.92        │
+│                                                                                          ││ hr-system         █████████████████████████████████████████ 0.90         │
+│                                                                                          ││ ci-pipeline       ███████████████████████████████████████ 0.85           │
+│                                                                                          ││ chat              █████████████████████████████████████ 0.80             │
+│                                                                                          ││ wiki              ███████████████████████████████████ 0.75               │
+│                                                                                          ││ email             █████████████████████ 0.45                             │
+│                                                                                          ││ rumor-bot         █████████████████ 0.36                                 │
+│                                                                                          ││ slack-scraper     ████████████ 0.25                                      │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+│                                                                                          ││                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────╯
+ ↑↓ select · Space block/allow · h live health check · c connect all detected

@@ -1,0 +1,46 @@
+ ◆ MemoryMesh  conflict-aware agent memory               privacy on (parda) · /var/folders/m4/3x1vbd1x20s9l2w_pcx1qbf80000gn/T/tmp.Wq6Gf7Llx3/mesh.db · as tui · ● live
+ 1 Overview │ 2 Facts 20 │ 3 Graph │ 4 Timeline │ 5 Privacy 4 │ 6 Conflicts 1 │ 7 Agents 9 │ 8 Ask │ 9 Teach
+ history hidden (h)   agents shown (a)   context all (c)   as of now (t / [ ])
+╭ Memory graph · 4 entities ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│◆ lib_x  1 slot(s)                                                                                                                                                    │
+│  ├─ compatible_with_server_a @prod                                                                                                                                   │
+│  │    ● true  #3 current · conf 0.85 · ← ci-pipeline · via claude-code                                                                                               │
+│  │        ↳ depends on server_a.python_version@prod                                                                                                                  │
+│◆ server_a  5 slot(s)                                                                                                                                                 │
+│  ├─ cpu_load @prod                                                                                                                                                   │
+│  │    ● 87%  #11 current · conf 0.00 · ← monitoring · via monitoring                                                                                                 │
+│  ├─ installed_packages @prod                                                                                                                                         │
+│  │    ● numpy  #4 current · conf 0.91 · ← ops-team · via ops-bot                                                                                                     │
+│  │    ● pandas  #5 current · conf 0.91 · ← ops-team · via ops-bot                                                                                                    │
+│  ├─ os @prod                                                                                                                                                         │
+│  │    ● ubuntu-22.04  #2 current · conf 0.90 · ← ops-team · via ops-bot                                                                                              │
+│  │    ● windows-xp  #12 quarantined · conf 0.25 · ← slack-scraper · via slack-ingest                                                                                 │
+│  ├─ python_version @prod                                                                                                                                             │
+│  │    ● 3.12.4  #8 current · conf 0.94 · ← ops-team · via ops-bot                                                                                                    │
+│  ├─ python_version @staging                                                                                                                                          │
+│  │    ● 3.11  #7 current · conf 0.85 · ← ci-pipeline · via ci-agent                                                                                                  │
+│◆ server_b  1 slot(s)                                                                                                                                                 │
+│  ├─ owner @global                                                                                                                                                    │
+│  │    ● alice  #15 current · conf 0.58 · ← email · via email-agent · PII shielded                                                                                    │
+│◆ user_ravi  4 slot(s)                                                                                                                                                │
+│  ├─ city @global                                                                                                                                                     │
+│  │    ● hyderabad  #17 current · conf 0.80 · ← chat · via assistant                                                                                                  │
+│  ├─ diet @weekdays                                                                                                                                                   │
+│  │    ● vegetarian  #18 current · conf 0.80 · ← chat · via assistant                                                                                                 │
+│  ├─ diet @weekends                                                                                                                                                   │
+│  │    ● eats chicken  #19 current · conf 0.80 · ← chat · via assistant                                                                                               │
+│  ├─ email @global                                                                                                                                                    │
+│  │    ● ravi.kumar@gmail.com  #20 current · conf 0.80 · ← chat · via assistant · PII shielded                                                                        │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ select · Enter inspect · h history · a agents · c context · t/[ ] time travel · / search

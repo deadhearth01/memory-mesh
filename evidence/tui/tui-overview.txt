@@ -1,0 +1,46 @@
+ ◆ MemoryMesh  conflict-aware agent memory               privacy on (parda) · /var/folders/m4/3x1vbd1x20s9l2w_pcx1qbf80000gn/T/tmp.Wq6Gf7Llx3/mesh.db · as tui · ● live
+ 1 Overview │ 2 Facts 20 │ 3 Graph │ 4 Timeline │ 5 Privacy 4 │ 6 Conflicts 1 │ 7 Agents 9 │ 8 Ask │ 9 Teach
+╭──────────────────────────╮╭──────────────────────────╮╭──────────────────────────╮╭──────────────────────────╮╭──────────────────────────╮╭──────────────────────────╮
+│Believed facts            ││Open conflicts            ││Need re-check             ││History kept              ││PII shielded              ││Agents                    │
+│12                        ││1                         ││1                         ││5                         ││4                         ││9                         │
+│4 entities                ││1 held · 0 stale          ││decayed or upstream change││nothing is deleted        ││raw values stay local     ││0 blocked                 │
+╰──────────────────────────╯╰──────────────────────────╯╰──────────────────────────╯╰──────────────────────────╯╰──────────────────────────╯╰──────────────────────────╯
+╭ Verdict mix ─────────────────────────────────────────────────────────────────────╮╭ Source trust · learned from outcomes ────────────────────────────────────────────╮
+│ NEW        ██████████████████████████████████████████████████████████████ 9      ││ monitoring        ███████████████████████████████████████████████████ 0.95       │
+│ COEXIST    █████████████████████ 3                                               ││ ops-team          ██████████████████████████████████████████████████ 0.92        │
+│ DUPLICATE  █████████████████████ 3                                               ││ hr-system         █████████████████████████████████████████████████ 0.90         │
+│ QUARANTINE █████████████████████ 3                                               ││ ci-pipeline       ██████████████████████████████████████████████ 0.85            │
+│ REPLACE    █████████████████████ 3                                               ││ chat              ███████████████████████████████████████████ 0.80               │
+│ BACKFILL   ███████ 1                                                             ││ wiki              █████████████████████████████████████████ 0.75                 │
+│ MODIFY     ███████ 1                                                             ││ email             █████████████████████████ 0.45                                 │
+│ REJECT     ███████ 1                                                             ││ rumor-bot         ████████████████████ 0.36                                      │
+│ STALE      ███████ 1                                                             ││ slack-scraper     ██████████████ 0.25                                            │
+│                                                                                  ││                                                                                  │
+│                                                                                  ││                                                                                  │
+│                                                                                  ││                                                                                  │
+│                                                                                  ││                                                                                  │
+│                                                                                  ││                                                                                  │
+│                                                                                  ││                                                                                  │
+│                                                                                  ││                                                                                  │
+│                                                                                  ││                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────╯
+╭ Latest decisions ─────────────────────────────────────────────────────────────────────────────────╮╭ Needs attention · c to review ──────────────────────────────────╮
+│ just now assistant    NEW        user_ravi.email@global = ravi.kumar@gmail.com                    ││ decayed #11  server_a.cpu_load@prod = 87%                       │
+│ just now assistant    COEXIST    user_ravi.diet@weekends = eats chicken                           ││ held    #12  server_a.os@prod = windows-xp                      │
+│ just now assistant    NEW        user_ravi.diet@weekdays = vegetarian                             ││                                                                 │
+│ just now assistant    REPLACE    user_ravi.city@global = hyderabad                                ││                                                                 │
+│ just now assistant    NEW        user_ravi.city@global = bangalore                                ││                                                                 │
+│ just now email-agent  REPLACE    server_b.owner@global = alice                                    ││                                                                 │
+│ just now slack-ingest QUARANTINE server_b.owner@global = alice                                    ││                                                                 │
+│ just now hr-system    NEW        server_b.owner@global = bob                                      ││                                                                 │
+│ just now slack-ingest QUARANTINE server_a.os@prod = windows-xp                                    ││                                                                 │
+│ just now monitoring   NEW        server_a.cpu_load@prod = 87%                                     ││                                                                 │
+│ just now claude-code  DUPLICATE  lib_x.compatible_with_server_a@prod = true                       ││                                                                 │
+│ just now wiki-sync    DUPLICATE  server_a.python_version@prod = 3.12.4                            ││                                                                 │
+│ just now wiki-sync    REJECT     server_a.python_version@prod = 2.7                               ││                                                                 │
+│ just now slack-ingest QUARANTINE server_a.python_version@prod = 2.7                               ││                                                                 │
+│ just now wiki-sync    BACKFILL   server_a.python_version@prod = 3.9                               ││                                                                 │
+│ just now ops-bot      MODIFY     server_a.python_version@prod = 3.12.4                            ││                                                                 │
+│ just now ci-agent     COEXIST    server_a.python_version@staging = 3.11                           ││                                                                 │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────╯╰─────────────────────────────────────────────────────────────────╯
+ 1-9/Tab views · / search · c conflicts · a agents · ? help · q quit

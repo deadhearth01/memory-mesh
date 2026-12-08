@@ -58,9 +58,24 @@ pub fn db_path() -> PathBuf {
 
 /// Open (and migrate) the on-disk database.
 pub fn open() -> Res<Connection> {
-    let c = Connection::open(db_path())?;
+    open_at(&db_path())
+}
+
+/// Open (and migrate) a database file at an explicit path.
+pub fn open_at(path: &std::path::Path) -> Res<Connection> {
+    let c = Connection::open(path)?;
     init(&c)?;
     Ok(c)
+}
+
+/// Begin a write transaction that takes the write lock up front (`BEGIN IMMEDIATE`),
+/// so concurrent writers (several agents, the console) wait on the busy timeout
+/// instead of failing with `SQLITE_BUSY` when a read lock is upgraded.
+pub fn write_tx(c: &Connection) -> Res<rusqlite::Transaction<'_>> {
+    Ok(rusqlite::Transaction::new_unchecked(
+        c,
+        rusqlite::TransactionBehavior::Immediate,
+    )?)
 }
 
 /// Open a fresh in-memory database (tests, benchmarks).
@@ -74,6 +89,16 @@ fn init(c: &Connection) -> Res<()> {
     c.busy_timeout(Duration::from_secs(5))?;
     c.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;
     c.execute_batch(SCHEMA)?;
+    // Migrations for databases created by earlier versions.
+    let has_blocked: bool = c
+        .prepare("SELECT 1 FROM pragma_table_info('agents') WHERE name='blocked'")?
+        .exists([])?;
+    if !has_blocked {
+        c.execute_batch("ALTER TABLE agents ADD COLUMN blocked INTEGER NOT NULL DEFAULT 0;")?;
+    }
+    c.execute_batch(
+        "CREATE INDEX IF NOT EXISTS idx_facts_pii ON facts(id) WHERE redacted IS NOT NULL;",
+    )?;
     Ok(())
 }
 
@@ -293,6 +318,43 @@ pub fn events_for_fact(c: &Connection, fact_id: i64) -> Res<Vec<Event>> {
         .collect())
 }
 
+/// True when the agent (any channel) has been blocked from the console.
+pub fn is_blocked(c: &Connection, name: &str) -> Res<bool> {
+    Ok(
+        c.prepare("SELECT 1 FROM agents WHERE name=?1 AND blocked<>0")?
+            .exists([name])?,
+    )
+}
+
+/// Block or unblock an agent on every channel. Returns how many rows changed.
+pub fn set_agent_blocked(c: &Connection, name: &str, blocked: bool) -> Res<usize> {
+    Ok(c.execute(
+        "UPDATE agents SET blocked=?2 WHERE name=?1",
+        params![name, blocked as i64],
+    )?)
+}
+
+/// Refuse a blocked agent: records a `denied` audit event and returns an error.
+pub fn guard(c: &Connection, name: &str, channel: &str, action: &str) -> Res<()> {
+    if is_blocked(c, name)? {
+        log_event(
+            c,
+            name,
+            channel,
+            "denied",
+            action,
+            None,
+            None,
+            Some("agent is blocked in the MemoryMesh console"),
+        )?;
+        return Err(format!(
+            "agent '{name}' is blocked in the MemoryMesh console; ask the user to unblock it"
+        )
+        .into());
+    }
+    Ok(())
+}
+
 /// Register an agent/channel pair or bump its activity counters.
 pub fn touch_agent(c: &Connection, name: &str, channel: &str) -> Res<()> {
     let t = now();
@@ -317,12 +379,14 @@ pub struct Agent {
     pub last_seen: String,
     /// Number of operations.
     pub ops: i64,
+    /// Blocked agents are refused reads and writes.
+    pub blocked: bool,
 }
 
 /// All known agents, most recently active first.
 pub fn agents(c: &Connection) -> Res<Vec<Agent>> {
     let mut st = c.prepare(
-        "SELECT name,channel,first_seen,last_seen,ops FROM agents ORDER BY last_seen DESC",
+        "SELECT name,channel,first_seen,last_seen,ops,blocked FROM agents ORDER BY last_seen DESC",
     )?;
     let rows = st.query_map([], |r| {
         Ok(Agent {
@@ -331,6 +395,7 @@ pub fn agents(c: &Connection) -> Res<Vec<Agent>> {
             first_seen: r.get(2)?,
             last_seen: r.get(3)?,
             ops: r.get(4)?,
+            blocked: r.get::<_, i64>(5)? != 0,
         })
     })?;
     Ok(rows.collect::<Result<Vec<_>, _>>()?)

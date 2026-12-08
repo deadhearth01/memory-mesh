@@ -1,0 +1,33 @@
+# generated 2026-12-08T17:46:33Z on Darwin arm64 by scripts/evidence.sh
+
+$ mm doctor
+MemoryMesh doctor: a live MCP handshake with each agent's configured command
+
+  ✔ Claude Code     working · 5 tools · 10 ms · default memory ✔ · ~/.claude.json
+  ✔ Claude Desktop  working · 5 tools · 7 ms · default memory ✔ · ~/Library/Application Support/Claude/claude_desktop_config.json
+  ✔ Cursor          working · 5 tools · 5 ms · default memory ✔ · ~/.cursor/mcp.json
+  ✔ Windsurf        working · 5 tools · 7 ms · default memory ✔ · ~/.codeium/windsurf/mcp_config.json
+  ✔ Gemini CLI      working · 5 tools · 5 ms · default memory ✔ · ~/.gemini/settings.json
+  ✔ Codex CLI       working · 5 tools · 5 ms · default memory ✔ · ~/.codex/config.toml
+
+Agents read their MCP config at startup: restart an agent after `mm setup`.
+
+$ mm setup --dry-run
+MemoryMesh setup — connecting every coding agent on this machine (dry run)
+  binary: /Volumes/SSD_1TB/DEV/hackathons/spectov/memorymesh/target/release/mm
+
+  ✔ Claude Code        would configure
+  ✔ Claude Desktop     would configure
+  ✔ Cursor             would configure
+  ✔ Windsurf           would configure
+  ✔ Gemini CLI         would configure
+  ✔ Codex CLI          already configured
+  ✔ Claude Code rules  already the default memory (~/.claude/CLAUDE.md)
+  ✔ Codex CLI rules    already the default memory (~/.codex/AGENTS.md)
+  ✔ Gemini CLI rules   already the default memory (~/.gemini/GEMINI.md)
+  ✔ Windsurf rules     already the default memory (~/.codeium/windsurf/memories/global_rules.md)
+
+Restart your agents to load the `memorymesh` MCP tools (remember · recall · search · why · conflicts).
+Open the console any time:  mm serve --open
+Other agents:  mm connect
+

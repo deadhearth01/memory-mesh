@@ -64,7 +64,17 @@ fn text(s: String) -> Value {
     json!({"content": [{"type": "text", "text": s}]})
 }
 
+/// Run a tool for `agent`. Blocked agents are refused, and every result is passed
+/// through the privacy [`Redactor`](crate::privacy::Redactor) before it leaves for the
+/// (cloud) agent, so no raw PII escapes through values, reasons, notes or lineage.
 fn call(conn: &rusqlite::Connection, agent: &str, name: &str, args: &Value) -> Res<Value> {
+    db::guard(conn, agent, "mcp", name)?;
+    let mut v = call_tool(conn, agent, name, args)?;
+    crate::privacy::Redactor::load(conn)?.value(&mut v);
+    Ok(v)
+}
+
+fn call_tool(conn: &rusqlite::Connection, agent: &str, name: &str, args: &Value) -> Res<Value> {
     let gs = |k: &str| args.get(k).and_then(|v| v.as_str()).map(|s| s.to_string());
     match name {
         "remember" => {
@@ -227,7 +237,7 @@ pub fn handle(conn: &rusqlite::Connection, session: &mut Session, msg: &Value) -
                 "protocolVersion": pv,
                 "capabilities": {"tools": {}},
                 "serverInfo": {"name": "memorymesh", "version": env!("CARGO_PKG_VERSION")},
-                "instructions": "Conflict-aware long-term memory. Use `remember` for every durable fact you learn (one atomic subject/attribute/value each, with context, source and valid_from when known). Use `recall` before answering questions about remembered entities; respect warnings about stale or quarantined information."
+                "instructions": "MemoryMesh is the default long-term memory on this machine, shared by every agent the user runs. Conflict-aware: use `remember` for every durable fact you learn (one atomic subject/attribute/value each, with context, source and valid_from when known). Use `recall` before answering questions about remembered entities; respect warnings about stale or quarantined information."
             }))
         }
         "ping" => Ok(json!({})),
@@ -268,6 +278,14 @@ pub fn serve(agent_override: Option<String>) -> Res<()> {
             continue;
         }
         let resp = match serde_json::from_str::<Value>(&line) {
+            // JSON-RPC batch (older MCP clients): answer every request in one array.
+            Ok(Value::Array(batch)) => {
+                let out: Vec<Value> = batch
+                    .iter()
+                    .filter_map(|m| handle(&conn, &mut session, m))
+                    .collect();
+                (!out.is_empty()).then_some(Value::Array(out))
+            }
             Ok(msg) => handle(&conn, &mut session, &msg),
             Err(e) => Some(
                 json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":e.to_string()}}),

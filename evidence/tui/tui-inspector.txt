@@ -1,0 +1,46 @@
+ ◆ MemoryMesh  conflict-aware agent memory               privacy on (parda) · /var/folders/m4/3x1vbd1x20s9l2w_pcx1qbf80000gn/T/tmp.Wq6Gf7Llx3/mesh.db · as tui · ● live
+ 1 Overview │ 2 Facts 20 │ 3 Graph │ 4 Timeline │ 5 Privacy 4 │ 6 Conflicts 1 │ 7 Agents 9 │ 8 Ask │ 9 Teach
+╭ Conflicts · 1 open · low-trust contradictions wait here for evidence or for you ─────────────────────────────────────────────────────────────────────────────────────╮
+│▶ HELD  #12╭ Fact #12 · a accept · x reject · u update · Esc close ───────────────────────────────────────────────────────────────────────────────────────╮           │
+│       clai│windows-xp                                                                                                                                    │           │
+│       curr│server_a.os@prod                                                                                                                              │           │
+│       why │                                                                                                                                              │           │
+│           │ quarantined   QUARANTINE                                                                                                                     │           │
+│           │Why  source 'slack-scraper' (trust 0.25) contradicts #2 backed by 'ops-team' (trust 0.90); held until independently corroborated              │           │
+│           │                                                                                                                                              │           │
+│           │source          slack-scraper (learned trust 0.25)                                                                                            │           │
+│           │written by      slack-ingest via http                                                                                                         │           │
+│           │confidence      0.25 (effective 0.25)                                                                                                         │           │
+│           │corroborations  0                                                                                                                             │           │
+│           │valid           2026-04-10T00:00:00Z → now                                                                                                    │           │
+│           │recorded        2026-12-08T17:46:39Z                                                                                                          │           │
+│           │last verified   2026-04-10T00:00:00Z                                                                                                          │           │
+│           │⚠ needs re-verification                                                                                                                       │           │
+│           │                                                                                                                                              │           │
+│           │LINEAGE IN VALID TIME                                                                                                                         │           │
+│           │    #2 2026-01-10 → now        ubuntu-22.04         current · NEW · ← ops-team                                                                │           │
+│           │  ▶ #12 2026-04-10 → now        windows-xp           quarantined · QUARANTINE · ← slack-scraper                                               │           │
+│           │                                                                                                                                              │           │
+│           │AUDIT TRAIL                                                                                                                                   │           │
+│           │  2026-12-08 17:46:39 slack-ingest remember QUARANTINE source 'slack-scraper' (trust 0.25) contradicts #2 backed by 'ops-team' (trust 0.90);  │           │
+│           │held until independently corroborated                                                                                                         │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           │                                                                                                                                              │           │
+│           ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯           │
+│                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ select · a accept / re-verify · x reject · u update value · Enter inspect

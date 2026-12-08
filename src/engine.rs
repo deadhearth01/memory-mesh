@@ -493,7 +493,7 @@ fn insert_fact(
         ],
     )?;
     let id = tx.last_insert_rowid();
-    if let Some(sh) = crate::privacy::scan(&c.value) {
+    if let Some(sh) = crate::privacy::scan_in_context(&c.attribute, &c.value) {
         tx.execute(
             "UPDATE facts SET pii=?2, redacted=?3 WHERE id=?1",
             params![id, sh.kinds.join(","), sh.redacted],
@@ -670,8 +670,113 @@ pub fn normalize(conn: &Connection, claim: &Claim, agent: &str) -> Res<NormClaim
 }
 
 /// Ingest one claim: normalise → decide → apply (one transaction) → audit log.
+///
+/// Blocked agents are refused (and the refusal is audited).
 pub fn remember(conn: &Connection, claim: &Claim, agent: &str, channel: &str) -> Res<Outcome> {
-    let tx = conn.unchecked_transaction()?;
+    db::guard(conn, agent, channel, "remember")?;
+    apply(conn, claim, agent, channel, true)
+}
+
+/// Dry run: what *would* happen to this claim? Runs the full pipeline inside a
+/// transaction and rolls it back, so nothing (not even the audit log) changes.
+pub fn preview(conn: &Connection, claim: &Claim, agent: &str, channel: &str) -> Res<Outcome> {
+    apply(conn, claim, agent, channel, false)
+}
+
+/// A human decision on a quarantined or stale fact, made from the console.
+///
+/// * `accept` re-asserts the fact as an authoritative reviewer (trust 0.99):
+///   a quarantined claim is promoted through the normal decision table, and a
+///   stale fact is re-verified. Learned trust and the audit log update as usual.
+/// * reject marks a quarantined claim `rejected` and penalises its source.
+pub fn review(conn: &Connection, id: i64, accept: bool, reviewer: &str) -> Res<Outcome> {
+    let f = db::fact(conn, id)?.ok_or_else(|| format!("no fact #{id}"))?;
+    if !matches!(f.status.as_str(), "quarantined" | "stale") {
+        return Err(format!(
+            "fact #{id} is {}, only quarantined or stale facts can be reviewed",
+            f.status
+        )
+        .into());
+    }
+    if accept {
+        let claim = Claim {
+            subject: f.subject.clone(),
+            attribute: f.attribute.clone(),
+            value: f.value.clone(),
+            context: Some(f.context.clone()),
+            valid_from: Some(if f.status == "stale" {
+                db::now()
+            } else {
+                f.valid_from.clone()
+            }),
+            source: Some(format!("review:{reviewer}")),
+            trust: Some(0.99),
+            depends_on: vec![],
+            multi: false,
+            half_life_days: None,
+        };
+        let o = remember(conn, &claim, reviewer, "console")?;
+        // A late (past) claim is backfilled rather than promoted: close the quarantine explicitly.
+        if f.status == "quarantined" && o.fact_id != id {
+            conn.execute(
+                "UPDATE facts SET status='merged', superseded_by=?2, note=?3 WHERE id=?1 AND status='quarantined'",
+                params![id, o.fact_id, format!("accepted by reviewer '{reviewer}' into #{}", o.fact_id)],
+            )?;
+            db::reward_source(conn, &f.source)?;
+        }
+        Ok(o)
+    } else {
+        if f.status != "quarantined" {
+            return Err(format!(
+                "fact #{id} is stale; re-verify it or remember a new value instead"
+            )
+            .into());
+        }
+        let tx = db::write_tx(conn)?;
+        let reason = format!(
+            "rejected by reviewer '{reviewer}'; source '{}' penalised",
+            f.source
+        );
+        tx.execute(
+            "UPDATE facts SET status='rejected', note=?2 WHERE id=?1",
+            params![id, reason],
+        )?;
+        db::penalize_source(&tx, &f.source)?;
+        db::touch_agent(&tx, reviewer, "console")?;
+        db::log_event(
+            &tx,
+            reviewer,
+            "console",
+            "review",
+            &format!("{{\"reject\":{id}}}"),
+            Some("REJECT"),
+            Some(id),
+            Some(&reason),
+        )?;
+        tx.commit()?;
+        Ok(Outcome {
+            verdict: Verdict::Quarantine,
+            fact_id: id,
+            slot: f.slot(),
+            value: f.value.clone(),
+            reason,
+            trust: f.trust,
+            cascaded_stale: vec![],
+            rejected: vec![id],
+            promoted: vec![],
+            superseded: None,
+        })
+    }
+}
+
+fn apply(
+    conn: &Connection,
+    claim: &Claim,
+    agent: &str,
+    channel: &str,
+    commit: bool,
+) -> Res<Outcome> {
+    let tx = db::write_tx(conn)?;
     db::touch_agent(&tx, agent, channel)?;
     let c = normalize(&tx, claim, agent)?;
     let slot = db::facts_where(
@@ -819,7 +924,9 @@ pub fn remember(conn: &Connection, claim: &Claim, agent: &str, channel: &str) ->
         Some(out.fact_id),
         Some(&out.reason),
     )?;
-    tx.commit()?;
+    if commit {
+        tx.commit()?;
+    }
     Ok(out)
 }
 

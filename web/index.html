@@ -1,282 +1,1004 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mm-token" content="__MM_TOKEN__">
+<meta name="description" content="MemoryMesh console: conflict-aware, bitemporal memory shared by your AI agents.">
+<meta name="theme-color" content="#0a0b0d">
 <title>MemoryMesh Console</title>
-<script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js" integrity="sha384-yxKDWWf0wwdUj/gPeuL11czrnKFQROnLgY8ll7En9NYoXibgg3C6NK/UDHNtUgWJ" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0b0d'/%3E%3Cg stroke='%233ecf8e' stroke-width='2'%3E%3Cpath d='M8 22 16 9l8 13M8 22h16'/%3E%3C/g%3E%3Cg fill='%233ecf8e'%3E%3Ccircle cx='16' cy='9' r='3'/%3E%3Ccircle cx='8' cy='22' r='3'/%3E%3C/g%3E%3Ccircle cx='24' cy='22' r='3' fill='%23f5a524'/%3E%3C/svg%3E">
+<script src="/vendor/vis-network.min.js"></script>
 <style>
 :root{
-  --bg:#0b0f17;--panel:#111827;--panel2:#0f172a;--line:#1f2937;--text:#e5e7eb;--muted:#94a3b8;--accent:#818cf8;
-  --current:#22c55e;--historical:#64748b;--quarantined:#f59e0b;--rejected:#ef4444;--stale:#f97316;--merged:#a855f7;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --r-s:4px; --r:6px; --r-l:10px;
+  --side:224px;
+}
+:root,[data-theme=dark]{
+  --bg:#0a0b0d; --surface:#111317; --surface-2:#15181d; --raise:#1a1e24; --hover:#1d2128;
+  --line:#22262d; --line-2:#2e333c;
+  --ink:#e9ebee; --ink-2:#a3aab5; --ink-3:#6c7480;
+  --accent:#3ecf8e; --accent-ink:#04130c; --focus:#3ecf8e;
+  --current:#3ecf8e; --historical:#7c8796; --quarantined:#f5a524; --rejected:#f04438; --stale:#fb7a3c; --merged:#22c3e6;
+  --shadow:0 12px 40px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+[data-theme=light]{
+  --bg:#f5f6f8; --surface:#ffffff; --surface-2:#f2f4f6; --raise:#ffffff; --hover:#eef1f4;
+  --line:#e3e6ea; --line-2:#d3d8de;
+  --ink:#0f1419; --ink-2:#4a5260; --ink-3:#848d9a;
+  --accent:#10945f; --accent-ink:#ffffff; --focus:#10945f;
+  --current:#119a62; --historical:#7c8796; --quarantined:#c27c06; --rejected:#d92d20; --stale:#dc5a18; --merged:#0b8fb0;
+  --shadow:0 12px 40px rgba(15,20,25,.14);
+  color-scheme:light;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
-.brand{font-weight:700;font-size:16px;letter-spacing:.2px}
-.brand span{color:var(--accent)}
-.sub{color:var(--muted);font-size:12px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
-.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted)}
-.chip b{color:var(--text)}
-main{flex:1;display:grid;grid-template-columns:1fr 420px;min-height:0}
-#graphWrap{position:relative;min-height:0;border-right:1px solid var(--line)}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-s)}
+.mono{font-family:var(--mono);font-size:12px}
+.muted{color:var(--ink-2)}.faint{color:var(--ink-3)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:absolute;left:8px;top:-40px;z-index:100;background:var(--accent);color:var(--accent-ink);padding:8px 12px;border-radius:var(--r)}
+.skip:focus{top:8px}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);height:100vh}
+.side{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 16px 14px}
+.brand b{font-size:14px;letter-spacing:-.01em}
+.brand small{display:block;color:var(--ink-3);font-size:11px;font-weight:400}
+.nav{display:flex;flex-direction:column;gap:2px;padding:6px 8px;flex:1;overflow:auto}
+.nav-label{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding:12px 10px 4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:var(--r);text-decoration:none;color:var(--ink-2);transition:background .15s,color .15s}
+.nav a:hover{background:var(--hover);color:var(--ink)}
+.nav a[aria-current=page]{background:var(--raise);color:var(--ink);box-shadow:inset 2px 0 0 var(--accent)}
+.nav svg{width:16px;height:16px;flex:none}
+.nav .count{margin-left:auto;font-size:11px;min-width:20px;text-align:center;padding:0 6px;border-radius:99px;background:var(--surface-2);color:var(--ink-2)}
+.nav .count.hot{background:color-mix(in srgb,var(--quarantined) 18%,transparent);color:var(--quarantined)}
+.side-foot{border-top:1px solid var(--line);padding:12px 16px;display:grid;gap:6px;font-size:11.5px;color:var(--ink-3)}
+.side-foot .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.side-foot .row span:last-child{color:var(--ink-2);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:6px;box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent);animation:pulse 2.4s infinite}
+.paused .pulse{animation:none;background:var(--ink-3)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(8px);min-height:56px}
+.top h1{font-size:15px;margin:0;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.top .crumb{color:var(--ink-3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search{position:relative;margin-left:auto;width:min(360px,40vw);min-width:0}
+.search input{width:100%;height:34px;padding:0 64px 0 34px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);outline:none;transition:border-color .15s}
+.search input:focus{border-color:var(--line-2)}
+.search svg{position:absolute;left:10px;top:9px;width:16px;height:16px;color:var(--ink-3)}
+.search kbd{position:absolute;right:8px;top:7px}
+kbd{font:11px var(--mono);padding:1px 6px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;color:var(--ink-2);background:var(--surface-2)}
+.results{position:absolute;left:0;right:0;top:40px;background:var(--raise);border:1px solid var(--line-2);border-radius:var(--r-l);box-shadow:var(--shadow);padding:6px;z-index:40;max-height:60vh;overflow:auto}
+.results button{display:flex;width:100%;gap:10px;align-items:center;text-align:left;padding:8px 10px;border:0;background:none;border-radius:var(--r);cursor:pointer}
+.results button[aria-selected=true],.results button:hover{background:var(--hover)}
+.results .empty{padding:14px;color:var(--ink-3)}
+.view{flex:1;min-height:0;overflow:auto;padding:20px}
+.view.flush{padding:0;overflow:hidden;position:relative}
+
+/* ---------- primitives ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .08s}
+.btn:hover{background:var(--hover);border-color:var(--ink-3)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--rejected);border-color:color-mix(in srgb,var(--rejected) 45%,var(--line-2))}
+.btn.danger:hover{background:color-mix(in srgb,var(--rejected) 12%,transparent)}
+.btn.ghost{border-color:transparent;background:none;color:var(--ink-2)}
+.btn.ghost:hover{background:var(--hover);color:var(--ink)}
+.btn.sm{height:26px;padding:0 9px;font-size:12px}
+.btn svg{width:15px;height:15px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.icon-btn{width:32px;padding:0}
+.field{display:grid;gap:5px}
+.field label{font-size:12px;color:var(--ink-2)}
+.field .hint{font-size:11.5px;color:var(--ink-3)}
+.input,select.input,textarea.input{height:34px;padding:0 10px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);outline:none;width:100%;transition:border-color .15s}
+textarea.input{height:auto;padding:8px 10px;resize:vertical}
+.input:focus{border-color:var(--ink-3)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);padding:2px;background:var(--surface);gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:4px 10px;border-radius:4px;cursor:pointer;color:var(--ink-2);font-size:12px;display:inline-flex;gap:6px;align-items:center}
+.seg button:hover{color:var(--ink);background:var(--hover)}
+.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);box-shadow:0 0 0 1px var(--line-2)}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink-2);font-size:12px;user-select:none}
+.switch input{appearance:none;width:30px;height:18px;border-radius:99px;background:var(--line-2);position:relative;cursor:pointer;transition:background .15s;margin:0}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{transform:translateX(12px);background:var(--accent-ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l)}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 16px 0}
+.card-h h2{font-size:13px;margin:0;font-weight:600}
+.card-h .muted{font-size:12px}
+.card-h .act{margin-left:auto;display:flex;gap:6px}
+.card-b{padding:12px 16px 16px}
+.grid{display:grid;gap:16px}
+.chip{--c:var(--ink-3);display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:.02em;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);white-space:nowrap}
+[data-theme=light] .chip{color:color-mix(in srgb,var(--c) 72%,#000)}
+.st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.st i{width:8px;height:8px;border-radius:2px;background:var(--c);flex:none}
+.c-current{--c:var(--current)}.c-historical{--c:var(--historical)}.c-quarantined{--c:var(--quarantined)}.c-rejected{--c:var(--rejected)}.c-stale{--c:var(--stale)}.c-merged{--c:var(--merged)}
+.v-NEW{--c:var(--current)}.v-DUPLICATE{--c:#38bdf8}.v-MODIFY{--c:#60a5fa}.v-REPLACE{--c:#2dd4bf}.v-COEXIST{--c:#a3e635}.v-BACKFILL{--c:var(--historical)}.v-QUARANTINE{--c:var(--quarantined)}.v-REJECT{--c:var(--rejected)}.v-STALE{--c:var(--stale)}.v-PROMOTE{--c:var(--merged)}
+.avatar{width:24px;height:24px;border-radius:6px;display:inline-grid;place-items:center;font:600 10px var(--font);letter-spacing:.02em;flex:none;background:color-mix(in srgb,var(--c) 20%,var(--surface));color:var(--c);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.avatar.lg{width:34px;height:34px;font-size:12px;border-radius:8px}
+.meter{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;min-width:48px}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--c,var(--accent))}
+.empty{padding:40px 16px;text-align:center;color:var(--ink-3)}
+.empty b{display:block;color:var(--ink-2);font-size:14px;margin-bottom:4px}
+.link{background:none;border:0;padding:0;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;transition:text-decoration-color .15s}
+.link:hover{text-decoration-color:var(--accent)}
+.idl{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.warn{color:var(--quarantined)}
+.integ .health{display:block;margin-top:3px;font-size:11.5px}
+.integ .health.ok{color:var(--current)}
+.integ .health.bad{color:var(--rejected)}
+mark.pii{background:color-mix(in srgb,var(--c) 22%,transparent);color:inherit;border-bottom:2px solid var(--c);border-radius:3px;padding:1px 2px}
+.tagp{color:var(--c);font-weight:600}
+pre.code{margin:0;padding:12px 14px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);font:12px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+
+/* ---------- overview ---------- */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpi{padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);display:grid;gap:4px;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
+.kpi:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.kpi span{font-size:12px;color:var(--ink-2)}
+.kpi b{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.kpi small{font-size:11.5px;color:var(--ink-3)}
+.ov{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px}
+.mix{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--surface-2);gap:2px}
+.mix i{display:block;height:100%;background:var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.list{display:grid}
+.row-item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;cursor:pointer;color:inherit}
+.row-item:first-child{border-top:0}
+.row-item:hover .ttl{text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.row-item .ttl{font-weight:500}
+.row-item .sub{font-size:12px;color:var(--ink-2);margin-top:2px}
+.row-item time{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+
+/* ---------- graph ---------- */
 #graph{position:absolute;inset:0}
-.legend{position:absolute;left:12px;top:12px;background:rgba(17,24,39,.9);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:11px;display:grid;grid-template-columns:auto auto;gap:3px 12px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
-.controls{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(17,24,39,.94);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.controls label{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:6px}
-#slider{flex:1;min-width:180px;accent-color:var(--accent)}
-#asof{font-weight:600;min-width:120px;color:var(--accent)}
-select,input,textarea,button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
-button{cursor:pointer;background:#312e81;border-color:#4338ca}
-button:hover{background:#3730a3}
-aside{display:flex;flex-direction:column;min-height:0;background:var(--panel)}
-.tabs{display:flex;border-bottom:1px solid var(--line)}
-.tab{flex:1;text-align:center;padding:9px 4px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-size:12px}
-.tab.on{color:var(--text);border-color:var(--accent)}
-.pane{flex:1;overflow:auto;padding:12px;display:none}
-.pane.on{display:block}
-.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
-.kv{display:grid;grid-template-columns:110px 1fr;gap:3px 8px;font-size:12px}
-.kv div:nth-child(odd){color:var(--muted)}
-.badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:600;color:#0b0f17}
-.v-NEW{background:#22c55e}.v-DUPLICATE{background:#22d3ee}.v-MODIFY{background:#60a5fa}.v-REPLACE{background:#c084fc}.v-COEXIST{background:#5eead4}
-.v-BACKFILL{background:#94a3b8}.v-QUARANTINE{background:#f59e0b}.v-REJECT{background:#ef4444;color:#fff}.v-STALE{background:#f97316}.v-none{background:#334155;color:#e5e7eb}
-.s-current{color:var(--current)}.s-historical{color:var(--historical)}.s-quarantined{color:var(--quarantined)}.s-rejected{color:var(--rejected)}.s-stale{color:var(--stale)}.s-merged{color:var(--merged)}
-.ev{border-left:2px solid var(--line);padding:4px 0 8px 10px;margin-left:4px;font-size:12px}
-.ev .t{color:var(--muted);font-size:11px}
-.muted{color:var(--muted)}
-.bar{height:6px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:3px}
-.bar i{display:block;height:100%;background:var(--accent)}
-h3{margin:4px 0 8px;font-size:13px}
-pre{white-space:pre-wrap;background:#020617;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11.5px;margin:6px 0;overflow:auto}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.form input,.form select{width:100%}
-.full{grid-column:1/-1}
-a.link{color:var(--accent);cursor:pointer;text-decoration:none}
-table{width:100%;border-collapse:collapse;font-size:12px}
-td,th{padding:4px 4px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--muted);font-weight:500}
-.empty{color:var(--muted);padding:30px 10px;text-align:center}
-@media (max-width:900px){main{grid-template-columns:1fr;grid-template-rows:55vh 1fr}#graphWrap{border-right:0;border-bottom:1px solid var(--line)}}
+.g-tools{position:absolute;left:16px;right:16px;top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none;z-index:3}
+.g-tools>*{pointer-events:auto}
+.panel{background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:var(--r-l);backdrop-filter:blur(8px);box-shadow:var(--shadow)}
+.g-legend{position:absolute;left:16px;bottom:84px;padding:10px 12px;display:grid;grid-template-columns:auto auto;gap:4px 16px;font-size:11.5px;color:var(--ink-2);z-index:3}
+.g-legend span{display:inline-flex;align-items:center;gap:7px}
+.g-legend i{width:9px;height:9px;border-radius:2px;background:var(--c)}
+.timebar{position:absolute;left:16px;right:16px;bottom:16px;padding:10px 14px;display:flex;align-items:center;gap:14px;z-index:3}
+.timebar input[type=range]{flex:1;accent-color:var(--accent);min-width:120px}
+.timebar .when{font:600 12px var(--mono);min-width:96px;text-align:right}
+.tb-inline{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface);flex:1;min-width:0}
+.tb-inline input[type=range]{flex:1;accent-color:var(--accent)}
+.vis-tooltip{background:var(--raise)!important;color:var(--ink)!important;border:1px solid var(--line-2)!important;border-radius:var(--r)!important;font:12px var(--font)!important;padding:8px 10px!important;box-shadow:var(--shadow);max-width:340px;white-space:normal!important}
+
+/* ---------- table ---------- */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar>*{max-width:100%;min-width:0}
+.seg{max-width:100%}
+.tablewrap{border:1px solid var(--line);border-radius:var(--r-l);overflow:auto;background:var(--surface);max-height:calc(100vh - 210px)}
+table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+table.t th{position:sticky;top:0;background:var(--surface-2);z-index:1;text-align:left;font-weight:500;color:var(--ink-2);padding:0;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t th button{all:unset;display:flex;align-items:center;gap:4px;padding:9px 12px;cursor:pointer;width:100%;box-sizing:border-box}
+table.t th button:hover{color:var(--ink)}
+table.t th button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+table.t td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.t tbody tr{cursor:pointer;transition:background .1s}
+table.t tbody tr:hover{background:var(--hover)}
+table.t tbody tr[aria-selected=true]{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+table.pt{table-layout:fixed;width:100%}
+table.pt td{white-space:normal;word-break:break-word;max-width:none}
+table.pt th:nth-child(1){width:52px}table.pt th:nth-child(2){width:30%}table.pt th:nth-child(5){width:96px}
+table.t td.val{font-family:var(--mono);font-size:12px;color:var(--ink)}
+.conf{display:flex;align-items:center;gap:8px}
+.conf .meter{width:56px}
+.tfoot{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;color:var(--ink-3);font-size:12px}
+
+/* ---------- timeline ---------- */
+.day{position:sticky;top:-20px;background:var(--bg);padding:12px 0 8px;font-size:12px;color:var(--ink-3);font-weight:600;letter-spacing:.04em;text-transform:uppercase;z-index:1}
+.ev{display:grid;grid-template-columns:72px 24px 1fr;gap:12px;padding:10px 12px;border-radius:var(--r);align-items:start}
+.ev:hover{background:var(--surface)}
+.ev time{font:12px var(--mono);color:var(--ink-3);padding-top:3px}
+.ev .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ev .who b{font-weight:600}
+.ev .tag{font-size:11px;color:var(--ink-3);border:1px solid var(--line);border-radius:4px;padding:0 6px}
+.ev p{margin:4px 0 0;color:var(--ink-2)}
+
+/* ---------- conflicts ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.cf{padding:16px;display:grid;gap:12px;transition:border-color .15s,transform .15s}
+.cf:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.cf-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cf-slot{font:12px var(--mono);color:var(--ink-2)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.vs .side-v{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--surface-2);min-width:0}
+.vs .side-v small{display:block;color:var(--ink-3);font-size:11px;margin-bottom:4px}
+.vs .side-v b{font:600 15px var(--mono);display:block;overflow:hidden;text-overflow:ellipsis}
+.vs .side-v .muted{font-size:11.5px}
+.vs .arrow{align-self:center;color:var(--ink-3);font-size:12px}
+.cf-why{font-size:12.5px;color:var(--ink-2)}
+.cf-act{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- agents ---------- */
+.ag-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.ag{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ag:first-child{border-top:0}
+.ag .nm{font-weight:600}
+.ag .meta{font-size:12px;color:var(--ink-2);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px}
+.ag.blocked .nm{text-decoration:line-through;color:var(--ink-3)}
+.integ{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.integ:first-child{border-top:0}
+.integ small{display:block;font:11px var(--mono);color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:300px}
+.trust-row{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.trust-row:first-child{border-top:0}
+.trust-row .meter{height:8px}
+.snip{display:grid;gap:6px;margin-top:14px}
+.snip:first-child{margin-top:0}
+.snip-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-2)}
+
+/* ---------- ask / teach ---------- */
+.two{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;align-items:start}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .full{grid-column:1/-1}
+.answer{padding:20px;display:grid;gap:14px}
+.answer .big{font:600 32px/1.1 var(--mono);letter-spacing:-.02em;word-break:break-word}
+.answer .facts{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2)}
+.answer .facts b{color:var(--ink);font-weight:600}
+.warns{display:grid;gap:6px}
+.warns div{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;padding:8px 10px;border-radius:var(--r);background:color-mix(in srgb,var(--quarantined) 10%,transparent);color:var(--ink)}
+.warns svg{width:15px;height:15px;color:var(--quarantined);flex:none;margin-top:2px}
+.lane{position:relative;height:30px;border-radius:var(--r-s);background:var(--surface-2);overflow:hidden}
+.lane .seg-b{position:absolute;top:3px;bottom:3px;border-radius:3px;background:color-mix(in srgb,var(--c) 30%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 70%,transparent);display:flex;align-items:center;padding:0 8px;font:11px var(--mono);white-space:nowrap;overflow:hidden;color:var(--ink);cursor:pointer;min-width:6px}
+.lane .seg-b:hover{filter:brightness(1.15)}
+.lane .mark{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.lanes{display:grid;gap:8px}
+.lane-l{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;font:12px var(--mono);color:var(--ink-2)}
+.axis{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--ink-3);margin-left:100px}
+.predict{padding:16px;display:grid;gap:10px;border-style:dashed}
+.predict.live{border-style:solid;border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.effects{display:grid;gap:6px;font-size:12.5px}
+.effects div{display:flex;gap:8px;align-items:center}
+
+/* ---------- inspector ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:49;opacity:0;pointer-events:none;transition:opacity .18s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--surface);border-left:1px solid var(--line-2);box-shadow:var(--shadow);z-index:50;transform:translateX(102%);transition:transform .22s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dr-h{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dr-h .idl{margin-right:auto}
+.dr-b{flex:1;overflow:auto;padding:18px 18px 28px;display:grid;gap:20px;align-content:start}
+.dr-val{font:600 26px/1.15 var(--mono);word-break:break-word;letter-spacing:-.01em}
+.dr-slot{font:12px var(--mono);color:var(--ink-2);margin-top:4px}
+.why{padding:12px 14px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line);display:grid;gap:6px}
+.why .lbl{font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;font-size:12.5px}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;min-width:0;word-break:break-word}
+.sec h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:0 0 8px;font-weight:600}
+.lin{display:grid}
+.lin button{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:0;border-left:2px solid var(--line);background:none;text-align:left;cursor:pointer;color:inherit;border-radius:0 var(--r) var(--r) 0}
+.lin button:hover{background:var(--hover)}
+.lin button.me{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.lin .v{font:12.5px var(--mono)}
+.lin .d{font:11px var(--mono);color:var(--ink-3)}
+.dr-act{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- toast ---------- */
+.toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:grid;gap:8px;z-index:60}
+.toast{background:var(--raise);border:1px solid var(--line-2);box-shadow:var(--shadow);border-radius:var(--r-l);padding:10px 14px;display:flex;gap:10px;align-items:center;animation:tin .2s ease-out;max-width:min(560px,90vw)}
+.toast.err{border-color:color-mix(in srgb,var(--rejected) 50%,var(--line-2))}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.ov,.ag-grid,.two{grid-template-columns:1fr}}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:100dvh}
+  .main{min-height:0}
+  .side{order:2;border-right:0;border-top:1px solid var(--line);flex-direction:row}
+  .brand,.side-foot,.nav-label{display:none}
+  .nav{flex-direction:row;overflow-x:auto;padding:6px}
+  .nav a{flex-direction:column;gap:3px;font-size:10.5px;padding:6px 10px;min-width:64px;min-height:44px}
+  .nav a .count{display:none}
+  .nav a[aria-current=page]{box-shadow:inset 0 2px 0 var(--accent)}
+  .top{padding:10px 14px}
+  .top .crumb{display:none}
+  .search{width:auto;flex:1}
+  .search kbd{display:none}
+  .search input{padding-right:10px}
+  .seg{flex-wrap:nowrap;overflow-x:auto}
+  #fq{width:100%!important}
+  .view{padding:14px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form{grid-template-columns:1fr}
+  .vs{grid-template-columns:1fr}
+  .vs .arrow{display:none}
+  .g-legend{display:none}
+  .cards{grid-template-columns:1fr}
+  .tablewrap{max-height:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <div class="brand">Memory<span>Mesh</span></div>
-    <div class="sub">conflict-aware · bitemporal · provenance-tracked memory for AI agents</div>
-  </div>
-  <div class="chips" id="chips"></div>
-</header>
-<main>
-  <section id="graphWrap">
-    <div id="graph"></div>
-    <div class="legend">
-      <div><span class="dot" style="background:var(--current)"></span>current</div>
-      <div><span class="dot" style="background:var(--historical)"></span>historical</div>
-      <div><span class="dot" style="background:var(--quarantined)"></span>quarantined</div>
-      <div><span class="dot" style="background:var(--rejected)"></span>rejected</div>
-      <div><span class="dot" style="background:var(--stale)"></span>stale (cascade)</div>
-      <div><span class="dot" style="background:var(--merged)"></span>merged/promoted</div>
-      <div><span class="dot" style="background:#818cf8"></span>entity</div>
-      <div><span class="dot" style="background:#0ea5e9"></span>agent</div>
+<a class="skip" href="#view">Skip to content</a>
+<div class="app" id="app">
+  <aside class="side" aria-label="Main">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--raise)" stroke="var(--line-2)"/><g stroke="var(--current)" stroke-width="1.8"><path d="M8 22 16 9l8 13M8 22h16"/></g><g fill="var(--current)"><circle cx="16" cy="9" r="3"/><circle cx="8" cy="22" r="3"/></g><circle cx="24" cy="22" r="3" fill="var(--quarantined)"/></svg>
+      <div><b>MemoryMesh</b><small>Conflict-aware agent memory</small></div>
     </div>
-    <div class="controls">
-      <label>⏱ time travel</label>
-      <input type="range" id="slider" min="0" max="0" value="0">
-      <span id="asof">now</span>
-      <label>context <select id="ctx"><option value="">all</option></select></label>
-      <label><input type="checkbox" id="showHist" checked> history</label>
-      <label><input type="checkbox" id="showAgents"> agents</label>
-      <label><input type="checkbox" id="live" checked> live</label>
-    </div>
-  </section>
-  <aside>
-    <div class="tabs">
-      <div class="tab on" data-p="inspect">Inspector</div>
-      <div class="tab" data-p="timeline">Timeline</div>
-      <div class="tab" data-p="agents">Agents</div>
-      <div class="tab" data-p="remember">Remember</div>
-      <div class="tab" data-p="recall">Recall</div>
-    </div>
-    <div class="pane on" id="p-inspect"><div class="empty">Click a fact node in the graph to see<br>why it is believed: provenance, verdict reasoning,<br>lineage over time, dependencies and audit events.</div></div>
-    <div class="pane" id="p-timeline"></div>
-    <div class="pane" id="p-agents"></div>
-    <div class="pane" id="p-remember">
-      <h3>Teach the memory a fact</h3>
-      <div class="form">
-        <input id="f-subject" placeholder="subject (server_a)">
-        <input id="f-attribute" placeholder="attribute (python_version)">
-        <input id="f-value" class="full" placeholder="value (3.13)">
-        <input id="f-context" placeholder="context (prod)">
-        <input id="f-valid" placeholder="valid from (YYYY-MM-DD)">
-        <input id="f-source" placeholder="source (ops-team)">
-        <input id="f-trust" placeholder="new-source trust 0..1">
-        <input id="f-deps" class="full" placeholder="depends on: subject.attribute@context (comma separated)">
-        <label class="muted"><input type="checkbox" id="f-multi"> multi-valued</label>
-        <input id="f-agent" placeholder="agent name (web-console)">
-        <button class="full" onclick="remember()">Remember</button>
-      </div>
-      <div id="rememberOut"></div>
-    </div>
-    <div class="pane" id="p-recall">
-      <h3>Ask the memory</h3>
-      <div class="form">
-        <input id="r-subject" placeholder="subject">
-        <input id="r-attribute" placeholder="attribute">
-        <input id="r-context" placeholder="context (optional)">
-        <input id="r-asof" placeholder="as of YYYY-MM-DD (optional)">
-        <button class="full" onclick="recall()">Recall</button>
-      </div>
-      <pre id="recallOut" class="muted">—</pre>
-    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-label">Memory</div>
+      <a href="#/overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</a>
+      <a href="#/graph" data-v="graph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.2 7.2 15.6 7M7.4 8.2l3.5 7.6M16.9 9.2l-3.6 6.7"/></svg>Graph</a>
+      <a href="#/facts" data-v="facts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9 4v16"/></svg>Facts<span class="count" id="n-facts">0</span></a>
+      <a href="#/timeline" data-v="timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Timeline</a>
+      <a href="#/privacy" data-v="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>Privacy<span class="count" id="n-pii">0</span></a>
+      <a href="#/conflicts" data-v="conflicts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/></svg>Conflicts<span class="count" id="n-conf">0</span></a>
+      <div class="nav-label">Agents</div>
+      <a href="#/agents" data-v="agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V4M9 12.5v1M15 12.5v1M2 12v3M22 12v3"/></svg>Agents<span class="count" id="n-agents">0</span></a>
+      <a href="#/ask" data-v="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Ask</a>
+      <a href="#/teach" data-v="teach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>Teach</a>
+    </nav>
+    <div class="side-foot" id="foot"></div>
   </aside>
-</main>
+  <div class="main">
+    <header class="top">
+      <h1 id="title">Overview</h1>
+      <span class="crumb" id="crumb"></span>
+      <div class="search" role="combobox" aria-expanded="false" aria-haspopup="listbox" id="searchBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <label class="sr" for="q">Search memory</label>
+        <input id="q" placeholder="Search entities, values, sources…" autocomplete="off" aria-controls="results">
+        <kbd>/</kbd>
+        <div class="results" id="results" role="listbox" hidden></div>
+      </div>
+      <button class="btn ghost icon-btn" id="themeBtn" aria-label="Switch colour theme" title="Switch theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    </header>
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Fact inspector" aria-hidden="true"></aside>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
 <script>
-const $=s=>document.querySelector(s);
+'use strict';
+const TOKEN=document.querySelector('meta[name=mm-token]').content;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COL={current:'#22c55e',historical:'#64748b',quarantined:'#f59e0b',rejected:'#ef4444',stale:'#f97316',merged:'#a855f7'};
-let S=null,net=null,nodes=new vis.DataSet(),edges=new vis.DataSet(),lastEv=-1,times=[],selected=null;
-
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
-  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p));
-});
+const store={get(k,d){try{const v=localStorage.getItem('mm.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('mm.'+k,JSON.stringify(v))}catch{}}};
 const d10=s=>s?String(s).slice(0,10):'now';
-const badge=v=>`<span class="badge v-${esc(v||'none')}">${esc(v||'—')}</span>`;
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const STATUSES=['current','stale','quarantined','historical','merged','rejected'];
+const BELIEVED=new Set(['current','stale']);
+const VERDICTS=['NEW','DUPLICATE','MODIFY','REPLACE','COEXIST','BACKFILL','QUARANTINE','REJECT'];
+const AV_COLORS=['#3ecf8e','#38bdf8','#f5a524','#fb7a3c','#2dd4bf','#a3e635','#f472b6','#60a5fa'];
 
-async function load(){
-  const r=await fetch('/api/state'); S=await r.json();
-  const evCount=S.stats.events;
-  renderChips();
-  if(evCount!==lastEv){lastEv=evCount;buildTimes();renderGraph();renderTimeline();renderAgents();if(selected)inspect(selected,true);}
+let S=null, sig='', view='overview', asOf=null, sel=null, live=true;
+const UI={ctx:'',hist:true,agents:false,sort:{k:'id',d:-1},status:'all',limit:300,tq:'',evAgent:'',evAction:''};
+
+/* ---------- api ---------- */
+async function api(path,opt={}){
+  const headers={'X-MM-Token':TOKEN,...(opt.body?{'Content-Type':'application/json'}:{}),...(opt.headers||{})};
+  const r=await fetch(path,{...opt,headers});
+  let j; try{j=await r.json()}catch{throw new Error('Unexpected response ('+r.status+')')}
+  if(!r.ok||j.error)throw new Error(j.error||r.statusText);
+  return j;
 }
-function renderChips(){
-  const st=S.stats,bs=st.by_status||{};
-  const c=(k,v)=>`<span class="chip">${k} <b>${v??0}</b></span>`;
-  $('#chips').innerHTML=c('entities',st.entities)+c('facts',st.facts)+c('current',bs.current)+c('historical',bs.historical)+
-    c('quarantined',bs.quarantined)+c('stale',bs.stale)+c('rejected',bs.rejected)+c('agents',st.agents)+c('events',st.events)+
-    c('PII shielded',st.pii_shielded)+`<span class="chip">privacy <b>${esc(st.privacy)}</b></span>`;
-}
-function buildTimes(){
-  const set=new Set(S.facts.map(f=>f.valid_from.slice(0,10)));
-  times=[...set].sort(); times.push('now');
-  const sl=$('#slider'); const atEnd=+sl.value===+sl.max;
-  sl.max=times.length-1; if(atEnd)sl.value=sl.max;
-  $('#asof').textContent=times[+sl.value];
-  const ctxs=[...new Set(S.facts.map(f=>f.context))].sort(), cur=$('#ctx').value;
-  $('#ctx').innerHTML='<option value="">all</option>'+ctxs.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
-}
+const post=(p,b,h)=>api(p,{method:'POST',body:JSON.stringify(b),headers:h});
+function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=msg;$('#toasts').append(t);setTimeout(()=>t.remove(),err?6000:3500)}
+
+/* ---------- helpers ---------- */
+const chipV=v=>v?`<span class="chip v-${esc(v)}">${esc(v)}</span>`:'<span class="faint">—</span>';
+const stat=s=>`<span class="st c-${esc(s)}"><i></i>${esc(s)}</span>`;
+function hash(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function initials(n){const p=String(n).split(/[-_\s.:]+/).filter(Boolean);return ((p[0]||'?')[0]+(p[1]?p[1][0]:(p[0]||'')[1]||'')).toUpperCase()}
+const avatar=(n,lg)=>`<span class="avatar${lg?' lg':''}" style="--c:${AV_COLORS[hash(n)%AV_COLORS.length]}" aria-hidden="true">${esc(initials(n))}</span>`;
+function ago(ts){if(!ts)return'';const s=(Date.now()-Date.parse(ts))/1000;if(isNaN(s))return ts;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';if(s<86400*30)return Math.floor(s/86400)+'d ago';return d10(ts)}
+const trustColor=t=>t<.4?'var(--rejected)':t<.7?'var(--quarantined)':'var(--current)';
+const shown=f=>f.value;
+const slotOf=f=>`${f.subject}.${f.attribute}@${f.context}`;
 function statusAt(f,t){
-  if(t==='now')return f.status;
+  if(!t)return f.status;
   const T=t+'T23:59:59Z';
   if(f.valid_from>T)return null;
-  if(['quarantined','rejected','merged'].includes(f.status))return f.status;
+  if(['quarantined','rejected','merged'].includes(f.status))return f.recorded_at<=T?f.status:null;
   if(!f.valid_to||f.valid_to>T)return 'current';
   return 'historical';
 }
-function renderGraph(){
-  const t=times[+$('#slider').value]||'now', ctx=$('#ctx').value, hist=$('#showHist').checked, ag=$('#showAgents').checked;
-  const N=[],E=[],subs=new Set(),agents=new Set(),vis_={};
-  for(const f of S.facts){
-    if(ctx&&f.context!==ctx)continue;
-    const st=statusAt(f,t); if(!st)continue;
-    if(!hist&&!['current','stale','quarantined'].includes(st))continue;
-    vis_[f.id]=st; subs.add(f.subject);
-    const val=f.redacted?`${f.value} 🔒`:f.value;
-    N.push({id:'f'+f.id,label:`${f.attribute}\n${val}${f.context!=='global'?'\n@'+f.context:''}`,shape:'box',
-      color:{background:COL[st]||'#334155',border:f.needs_reverification&&t==='now'?'#fde047':COL[st],highlight:{background:COL[st],border:'#fff'}},
-      borderWidth:f.needs_reverification&&t==='now'?3:1,font:{color:st==='historical'?'#e2e8f0':'#0b0f17',size:12,multi:false},
-      opacity:st==='historical'?.75:1,title:`#${f.id} ${f.status} · ${f.verdict}\n${f.reason}`});
-    E.push({from:'s:'+f.subject,to:'f'+f.id,color:{color:'#334155'},width:1,arrows:''});
-    if(ag){agents.add(f.agent);E.push({from:'a:'+f.agent,to:'f'+f.id,color:{color:'#0ea5e955'},dashes:[2,4],arrows:'to'});}
+function times(){const set=new Set((S?.facts||[]).map(f=>d10(f.valid_from)));return [...set].sort()}
+const byId=id=>S.facts.find(f=>f.id===id);
+const factLabel=f=>`${f.subject} · ${f.attribute}`;
+
+/* ---------- routing ---------- */
+const TITLES={overview:['Overview','What your agents believe right now'],graph:['Memory graph','Entities, facts, supersession and dependencies'],facts:['Facts','Every fact ever recorded, with provenance'],timeline:['Timeline','Every operation from every agent'],privacy:['Privacy','What Parda detected, and what cloud agents receive instead'],conflicts:['Conflicts','Claims held back and facts that need re-verification'],agents:['Agents','Who reads and writes this memory'],ask:['Ask','Recall a belief, now or at any moment'],teach:['Teach','Add a fact and see the verdict before it is stored']};
+function route(){
+  const v=(location.hash.match(/^#\/(\w+)/)||[])[1];
+  view=TITLES[v]?v:'overview';
+  $$('#nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===view?'page':'false'));
+  $('#title').textContent=TITLES[view][0];$('#crumb').textContent=TITLES[view][1];
+  document.title=TITLES[view][0]+' · MemoryMesh';
+  const vw=$('#view');vw.className='view'+(view==='graph'?' flush':'');
+  if(view!=='graph'&&net){net.destroy();net=null}
+  render(true);
+}
+window.addEventListener('hashchange',route);
+
+/* ---------- load / live ---------- */
+async function load(force){
+  try{
+    S=await api('/api/state');
+    const s=`${S.stats.events}|${S.stats.facts}|${S.agents.map(a=>a.name+a.blocked).join()}`;
+    renderChrome();
+    if(force||s!==sig){sig=s;render(false);if(sel)openFact(sel,true)}
+  }catch(e){$('#foot').innerHTML=`<div class="row"><span class="warn">offline</span><span>${esc(e.message)}</span></div>`}
+}
+function renderChrome(){
+  const st=S.stats,bs=st.by_status||{};
+  const conf=(bs.quarantined||0)+(bs.stale||0);
+  $('#n-facts').textContent=st.facts;
+  $('#n-pii').textContent=st.pii_shielded;
+  const nc=$('#n-conf');nc.textContent=conf;nc.classList.toggle('hot',conf>0);
+  $('#n-agents').textContent=new Set(S.agents.map(a=>a.name)).size;
+  $('#app').classList.toggle('paused',!live);
+  $('#foot').innerHTML=`
+    <div class="row"><span><span class="pulse"></span>${live?'Live':'Paused'}</span><label class="switch"><input type="checkbox" id="liveSw" ${live?'checked':''} aria-label="Live updates"></label></div>
+    <div class="row"><span>Privacy</span><span title="${esc(st.privacy)}">${st.privacy.startsWith('on')?'Parda on':'off'}</span></div>
+    <div class="row"><span>Database</span><span title="${esc(st.db)}">${esc(st.db.split(/[\\/]/).slice(-2).join('/'))}</span></div>`;
+  $('#liveSw').onchange=e=>{live=e.target.checked;renderChrome()};
+}
+function render(fresh){
+  if(!S){$('#view').innerHTML='<div class="empty"><b>Loading memory…</b></div>';return}
+  ({overview:vOverview,privacy:vPrivacy,graph:vGraph,facts:vFacts,timeline:vTimeline,conflicts:vConflicts,agents:vAgents,ask:vAsk,teach:vTeach})[view](fresh);
+}
+
+/* ---------- overview ---------- */
+function vOverview(){
+  const st=S.stats,bs=st.by_status||{},bv=st.by_verdict||{};
+  const agentsN=new Set(S.agents.map(a=>a.name)).size, blocked=new Set(S.agents.filter(a=>a.blocked).map(a=>a.name)).size;
+  const reverify=S.facts.filter(f=>f.needs_reverification&&BELIEVED.has(f.status)).length;
+  const k=(lbl,val,sub,go)=>`<button class="kpi" data-go="${go}"><span>${lbl}</span><b>${val}</b><small>${sub}</small></button>`;
+  const total=VERDICTS.reduce((a,v)=>a+(bv[v]||0),0)||1;
+  const mix=VERDICTS.filter(v=>bv[v]).map(v=>`<i class="v-${v}" style="width:${(bv[v]/total*100).toFixed(2)}%" title="${v}: ${bv[v]}"></i>`).join('');
+  const leg=VERDICTS.filter(v=>bv[v]).map(v=>`<span class="v-${v}"><i></i>${v} <b>${bv[v]}</b></span>`).join('');
+  const attn=S.facts.filter(f=>f.status==='quarantined'||f.status==='stale'||(f.needs_reverification&&f.status==='current')).slice(-6).reverse();
+  const recent=S.events.filter(e=>e.action==='remember'||e.action==='review').slice(0,7);
+  const srcs=S.sources.slice().sort((a,b)=>b.trust-a.trust);
+  $('#view').innerHTML=`
+  <div class="kpis">
+    ${k('Believed facts',(bs.current||0)+(bs.stale||0),`${st.entities} entities`,'facts')}
+    ${k('Open conflicts',(bs.quarantined||0)+(bs.stale||0),`${bs.quarantined||0} held · ${bs.stale||0} stale`,'conflicts')}
+    ${k('History kept',bs.historical||0,'never deleted, time-travel ready','graph')}
+    ${k('Agents',agentsN,blocked?`${blocked} blocked`:'all allowed','agents')}
+    ${k('Need re-check',reverify,'decayed or upstream changed','facts')}
+    ${k('PII shielded',st.pii_shielded,st.privacy.startsWith('on')?'Parda on':'Parda off','facts')}
+  </div>
+  <div class="ov">
+    <div class="grid">
+      <section class="card"><div class="card-h"><h2>How the engine decided</h2><span class="muted">${total===1&&!bv.NEW?0:Object.values(bv).reduce((a,b)=>a+b,0)} decisions</span></div>
+        <div class="card-b"><div class="mix" role="img" aria-label="Verdict mix">${mix||'<i style="width:100%;--c:var(--line)"></i>'}</div><div class="legend">${leg||'<span class="faint">No decisions yet. Run <code>mm demo</code> or teach a fact.</span>'}</div></div></section>
+      <section class="card"><div class="card-h"><h2>Latest decisions</h2><span class="act"><a class="btn sm ghost" href="#/timeline">All activity</a></span></div>
+        <div class="card-b list">${recent.map(e=>`<button class="row-item" data-fact="${e.fact_id||''}">${avatar(e.agent)}<div><div class="ttl">${chipV(e.verdict)} ${e.fact_id&&byId(e.fact_id)?esc(factLabel(byId(e.fact_id)))+' = <span class="mono">'+esc(shown(byId(e.fact_id)))+'</span>':''}</div><div class="sub">${esc(e.reason||'')}</div></div><time datetime="${esc(e.ts)}">${ago(e.ts)}</time></button>`).join('')||'<div class="empty"><b>Nothing yet</b>Connect an agent or open Teach.</div>'}</div></section>
+    </div>
+    <div class="grid">
+      <section class="card"><div class="card-h"><h2>Needs attention</h2><span class="act"><a class="btn sm ghost" href="#/conflicts">Review</a></span></div>
+        <div class="card-b list">${attn.map(f=>`<button class="row-item" data-fact="${f.id}"><span class="avatar" style="--c:var(--${f.status==='current'?'quarantined':f.status})">${f.status==='stale'?'↻':f.status==='quarantined'?'!':'~'}</span><div><div class="ttl">${esc(factLabel(f))} = <span class="mono">${esc(shown(f))}</span></div><div class="sub">${stat(f.status)} · ${esc(f.note||f.reason)}</div></div><span class="idl">#${f.id}</span></button>`).join('')||'<div class="empty"><b>All clear</b>No held claims or stale facts.</div>'}</div></section>
+      <section class="card"><div class="card-h"><h2>Learned source trust</h2><span class="muted">Beta(α, β)</span></div>
+        <div class="card-b">${srcs.slice(0,6).map(s=>`<div class="trust-row"><span>${esc(s.name)}</span><div class="meter" style="--c:${trustColor(s.trust)}"><i style="width:${Math.round(s.trust*100)}%"></i></div><span class="mono">${s.trust.toFixed(2)}</span></div>`).join('')||'<div class="empty">No sources yet</div>'}</div></section>
+    </div>
+  </div>`;
+  $$('.kpi').forEach(b=>b.onclick=()=>{if(b.dataset.go==='conflicts')location.hash='#/conflicts';else location.hash='#/'+b.dataset.go});
+  bindFactLinks();
+}
+function bindFactLinks(root=document){$$('[data-fact]',root).forEach(b=>{if(b.dataset.fact)b.onclick=()=>openFact(+b.dataset.fact)})}
+
+/* ---------- time control ---------- */
+function timeControl(cls){
+  const ts=times();const idx=asOf?Math.max(0,ts.indexOf(asOf)):ts.length;
+  return `<div class="${cls}"><label class="switch" style="gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>As of</label>
+  <input type="range" id="tt" min="0" max="${ts.length}" value="${idx}" aria-label="Time travel">
+  <span class="when" id="ttl" style="font:600 12px var(--mono);min-width:90px;text-align:right">${asOf||'now'}</span>
+  ${asOf?'<button class="btn sm" id="ttNow">Now</button>':''}</div>`;
+}
+function bindTime(after){
+  const ts=times(),r=$('#tt');if(!r)return;
+  r.oninput=()=>{const i=+r.value;asOf=i>=ts.length?null:ts[i];$('#ttl').textContent=asOf||'now';after(false)};
+  r.onchange=()=>render(false);
+  const n=$('#ttNow');if(n)n.onclick=()=>{asOf=null;render(false)};
+}
+
+/* ---------- graph ---------- */
+let net=null,gN=null,gE=null;
+function mixHex(a,b,t){const p=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};const x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v*t+y[i]*(1-t)).toString(16).padStart(2,'0')).join('')}
+function vGraph(fresh){
+  const ctxs=[...new Set(S.facts.map(f=>f.context))].sort();
+  if(fresh||!$('#graph')){
+    $('#view').innerHTML=`<div id="graph" role="img" aria-label="Memory graph"></div>
+    <div class="g-tools">
+      <div class="panel" style="padding:4px"><div class="seg" style="border:0;background:none" role="group" aria-label="Context">
+        <button aria-pressed="${!UI.ctx}" data-ctx="">All contexts</button>${ctxs.map(c=>`<button aria-pressed="${UI.ctx===c}" data-ctx="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
+      <div class="panel" style="padding:6px 12px;display:flex;gap:14px">
+        <label class="switch"><input type="checkbox" id="gHist" ${UI.hist?'checked':''}>History</label>
+        <label class="switch"><input type="checkbox" id="gAg" ${UI.agents?'checked':''}>Agents</label>
+      </div>
+      <button class="btn panel" id="gFit" style="margin-left:auto">Fit view</button>
+    </div>
+    <div class="g-legend panel">${STATUSES.map(s=>`<span class="c-${s}"><i></i>${s}</span>`).join('')}<span style="--c:var(--ink)"><i style="border-radius:50%"></i>entity</span><span style="--c:var(--ink-3)"><i style="border-radius:50%;background:none;border:1.5px dashed var(--ink-3)"></i>agent</span></div>
+    ${timeControl('timebar panel')}`;
+    $$('[data-ctx]').forEach(b=>b.onclick=()=>{UI.ctx=b.dataset.ctx;$$('[data-ctx]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawGraph()});
+    $('#gHist').onchange=e=>{UI.hist=e.target.checked;drawGraph()};
+    $('#gAg').onchange=e=>{UI.agents=e.target.checked;drawGraph()};
+    $('#gFit').onclick=()=>net&&net.fit({animation:{duration:400}});
+    bindTime(()=>drawGraph());
+    if(net){net.destroy();net=null}
+  }else{
+    const r=$('#tt');if(r){const ts=times();r.max=ts.length;if(!asOf)r.value=ts.length}
   }
-  for(const s of subs)N.push({id:'s:'+s,label:s,shape:'ellipse',color:{background:'#818cf8',border:'#a5b4fc'},font:{color:'#0b0f17',size:15,bold:true}});
-  for(const a of agents)N.push({id:'a:'+a,label:'🤖 '+a,shape:'box',color:{background:'#0ea5e9',border:'#38bdf8'},font:{color:'#0b0f17'}});
+  drawGraph();
+}
+function drawGraph(){
+  if(typeof vis==='undefined'){$('#graph').innerHTML='<div class="empty"><b>Graph library failed to load</b></div>';return}
+  const C=Object.fromEntries([...STATUSES,'surface','surface-2','ink','ink-2','ink-3','line','line-2','accent','bg'].map(k=>[k,cssv('--'+k)]));
+  const N=[],E=[],subs=new Set(),ags=new Set(),vis_={};
   for(const f of S.facts){
-    if(f.superseded_by&&vis_[f.id]&&vis_[f.superseded_by])
-      E.push({from:'f'+f.id,to:'f'+f.superseded_by,arrows:'to',dashes:true,color:{color:'#a78bfa'},label:f.status==='merged'?'promoted':'superseded by',font:{color:'#a78bfa',size:10,strokeWidth:0}});
+    if(UI.ctx&&f.context!==UI.ctx)continue;
+    const st=statusAt(f,asOf);if(!st)continue;
+    if(!UI.hist&&!['current','stale','quarantined'].includes(st))continue;
+    vis_[f.id]=st;subs.add(f.subject);
+    const col=C[st]||C['ink-3'],warn=!asOf&&f.needs_reverification&&BELIEVED.has(st);
+    N.push({id:'f'+f.id,label:`${shown(f)}${f.redacted?'  ◆':''}\n${f.attribute}${f.context!=='global'?' · '+f.context:''}`,shape:'box',margin:{top:7,bottom:7,left:10,right:10},
+      color:{background:mixHex(col,C.surface,st==='historical'||st==='rejected'?.14:.24),border:warn?C.quarantined:col,highlight:{background:mixHex(col,C.surface,.4),border:C.ink},hover:{background:mixHex(col,C.surface,.32),border:col}},
+      borderWidth:warn?2.5:1.2,shapeProperties:{borderRadius:5,borderDashes:st==='quarantined'?[4,3]:false},
+      font:{color:st==='historical'||st==='rejected'?C['ink-2']:C.ink,size:12,face:'ui-monospace, SF Mono, Menlo, monospace'},
+      title:`#${f.id} · ${st}${f.verdict?' · '+f.verdict:''}\n${f.reason}`});
+    E.push({id:'e-s-'+f.id,from:'s:'+f.subject,to:'f'+f.id,color:{color:C['line-2'],highlight:C['ink-3']},width:1});
+    if(UI.agents){ags.add(f.agent);E.push({id:'e-a-'+f.id,from:'a:'+f.agent,to:'f'+f.id,color:{color:C['ink-3'],opacity:.45},dashes:[2,4],width:1,arrows:{to:{enabled:true,scaleFactor:.4}}})}
+  }
+  for(const s of subs)N.push({id:'s:'+s,label:s,shape:'dot',size:12,color:{background:C.ink,border:C.ink,highlight:{background:C.accent,border:C.accent}},font:{color:C.ink,size:14,face:'-apple-system, Segoe UI, sans-serif',strokeWidth:4,strokeColor:C.bg,bold:{color:C.ink}}});
+  for(const a of ags)N.push({id:'a:'+a,label:a,shape:'box',margin:6,color:{background:C.surface,border:C['ink-3']},shapeProperties:{borderDashes:[3,3],borderRadius:12},font:{color:C['ink-2'],size:11}});
+  for(const f of S.facts){
+    if(f.superseded_by&&vis_[f.id]&&vis_[f.superseded_by]){
+      const pr=f.status==='merged';
+      E.push({id:'e-sup-'+f.id,from:'f'+f.id,to:'f'+f.superseded_by,arrows:{to:{enabled:true,scaleFactor:.6}},dashes:[5,4],width:1.4,color:{color:pr?C.merged:C['ink-3']},label:pr?'promoted':'superseded by',font:{color:pr?C.merged:C['ink-3'],size:10,strokeWidth:3,strokeColor:C.bg,face:'-apple-system, sans-serif'}});
+    }
   }
   for(const d of S.deps){
     if(!vis_[d.fact_id])continue;
     for(const g of S.facts){
-      if(g.subject===d.subject&&g.attribute===d.attribute&&g.context===d.context&&vis_[g.id]&&['current','stale'].includes(vis_[g.id]))
-        E.push({from:'f'+d.fact_id,to:'f'+g.id,arrows:'to',color:{color:'#f97316'},width:2,label:'depends on',font:{color:'#fb923c',size:10,strokeWidth:0}});
+      if(g.subject===d.subject&&g.attribute===d.attribute&&g.context===d.context&&vis_[g.id]&&BELIEVED.has(vis_[g.id]))
+        E.push({id:`e-d-${d.fact_id}-${g.id}`,from:'f'+d.fact_id,to:'f'+g.id,arrows:{to:{enabled:true,scaleFactor:.6}},width:1.8,color:{color:C.stale},label:'depends on',font:{color:C.stale,size:10,strokeWidth:3,strokeColor:C.bg,face:'-apple-system, sans-serif'}});
     }
   }
-  nodes.clear();edges.clear();nodes.add(N);edges.add(E.map((e,i)=>({id:i,...e})));
   if(!net){
-    net=new vis.Network($('#graph'),{nodes,edges},{physics:{solver:'forceAtlas2Based',forceAtlas2Based:{gravitationalConstant:-60,springLength:120},stabilization:{iterations:150}},
-      interaction:{hover:true,tooltipDelay:150},edges:{smooth:{type:'dynamic'}}});
-    net.on('click',p=>{const n=p.nodes[0];if(n&&n[0]==='f'){inspect(+n.slice(1));document.querySelector('[data-p=inspect]').click();}});
+    gN=new vis.DataSet(N);gE=new vis.DataSet(E);
+    net=new vis.Network($('#graph'),{nodes:gN,edges:gE},{
+      physics:{solver:'forceAtlas2Based',forceAtlas2Based:{gravitationalConstant:-70,springLength:110,springConstant:.06,avoidOverlap:.6},stabilization:{iterations:220},maxVelocity:30},
+      interaction:{hover:true,tooltipDelay:120,navigationButtons:false,keyboard:false},edges:{smooth:{type:'continuous'}},layout:{improvedLayout:N.length<400}});
+    net.on('click',p=>{const n=p.nodes[0];if(n&&n[0]==='f')openFact(+n.slice(1));else if(n&&n.startsWith('s:')){$('#q').value=n.slice(2);doSearch()}});
+    net.once('stabilizationIterationsDone',()=>net.fit({animation:false}));
+  }else{
+    const nid=new Set(N.map(n=>n.id)),eid=new Set(E.map(e=>e.id));
+    gN.remove(gN.getIds().filter(i=>!nid.has(i)));gE.remove(gE.getIds().filter(i=>!eid.has(i)));
+    gN.update(N);gE.update(E);
   }
+  if(sel&&gN.get('f'+sel))net.selectNodes(['f'+sel]);
 }
-async function inspect(id,quiet){
-  selected=id;
-  const r=await fetch('/api/why?id='+id); const j=await r.json(); if(j.error){$('#p-inspect').innerHTML=esc(j.error);return;}
-  const d=j.data,f=d.fact,src=d.source||{};
-  const lin=d.lineage.map(l=>`<tr><td><a class="link" onclick="inspect(${l.id})">#${l.id}</a>${l.id===f.id?' ◀':''}</td><td class="s-${esc(l.status)}">${esc(l.status)}</td><td>${esc(l.redacted||l.value)}</td><td>${d10(l.valid_from)} → ${d10(l.valid_to)}</td><td>${badge(l.verdict)}</td><td class="muted">${esc(l.source)}</td></tr>`).join('');
-  const deps=d.depends_on.map(x=>`<div>⤷ depends on <b>${esc(x.slot)}</b> ${x.current.map(c=>`<a class="link" onclick="inspect(${c.id})">#${c.id} '${esc(c.value)}' <span class="s-${esc(c.status)}">${esc(c.status)}</span></a>`).join(' ')}</div>`).join('');
-  const dents=d.dependents.map(x=>`<div>⤶ required by <a class="link" onclick="inspect(${x.id})">#${x.id} ${esc(x.subject)}.${esc(x.attribute)}</a> <span class="s-${esc(x.status)}">${esc(x.status)}</span></div>`).join('');
-  const evs=d.events.slice().reverse().map(e=>`<div class="ev"><div class="t">${esc(e.ts)} · 🤖 ${esc(e.agent)} via ${esc(e.channel)} · ${esc(e.action)}</div>${badge(e.verdict)} ${esc(e.reason||'')}</div>`).join('');
-  $('#p-inspect').innerHTML=`
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">#${f.id} ${esc(f.subject)}.${esc(f.attribute)} <span class="muted">@${esc(f.context)}</span></h3>${badge(f.verdict)}</div>
-    <div style="font-size:20px;font-weight:700;margin:6px 0">${esc(f.value)} ${f.pii?'<span class="badge v-QUARANTINE">PII</span>':''}</div>
-    <div class="kv">
-      <div>status</div><div class="s-${esc(f.status)}"><b>${esc(f.status)}</b>${d.needs_reverification?' · ⚠ needs re-verification':''}</div>
-      <div>why</div><div>${esc(f.reason)}</div>
-      ${f.note?`<div>note</div><div>${esc(f.note)}</div>`:''}
-      <div>valid time</div><div>${esc(f.valid_from)} → ${esc(f.valid_to||'now')}</div>
-      <div>recorded</div><div>${esc(f.recorded_at)} · verified ${esc(f.last_verified)}</div>
-      <div>source</div><div>${esc(f.source)} · learned trust ${(src.trust||0).toFixed(2)} <span class="muted">(α ${(src.alpha||0).toFixed(1)}, β ${(src.beta||0).toFixed(1)})</span></div>
-      <div>written by</div><div>🤖 ${esc(f.agent)} via ${esc(f.channel)}</div>
-      <div>confidence</div><div>${f.confidence.toFixed(2)} → effective ${d.effective_confidence.toFixed(2)} · ${f.corroborations} corroboration(s)<div class="bar"><i style="width:${Math.round(d.effective_confidence*100)}%"></i></div></div>
-      ${f.pii?`<div>privacy</div><div>Parda detected <b>${esc(f.pii)}</b>; cloud agents receive <code>${esc(f.redacted)}</code></div>`:''}
+
+/* ---------- facts table ---------- */
+const COLS=[['id','#'],['subject','Entity'],['attribute','Attribute'],['value','Value'],['context','Context'],['status','Status'],['verdict','Verdict'],['valid_from','Valid'],['source','Source'],['agent','Agent'],['effective_confidence','Confidence']];
+function tableRows(){
+  const q=UI.tq.toLowerCase();
+  let rows=S.facts.map(f=>({f,st:statusAt(f,asOf)})).filter(r=>r.st);
+  if(UI.ctx)rows=rows.filter(r=>r.f.context===UI.ctx);
+  if(UI.status!=='all')rows=rows.filter(r=>r.st===UI.status);
+  if(q)rows=rows.filter(({f})=>[f.id,f.subject,f.attribute,f.value,f.context,f.source,f.agent,f.verdict,f.reason].join(' ').toLowerCase().includes(q));
+  const {k,d}=UI.sort;
+  rows.sort((a,b)=>{const x=k==='status'?a.st:a.f[k],y=k==='status'?b.st:b.f[k];return (x>y?1:x<y?-1:0)*d||(a.f.id-b.f.id)*d});
+  return rows;
+}
+function vFacts(fresh){
+  const ctxs=[...new Set(S.facts.map(f=>f.context))].sort();
+  const counts={};for(const f of S.facts){const s=statusAt(f,asOf);if(s)counts[s]=(counts[s]||0)+1}
+  if(fresh||!$('#ftable')){
+    $('#view').innerHTML=`
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Status" id="stSeg"></div>
+      <select class="input" id="fCtx" style="width:auto" aria-label="Context"><option value="">All contexts</option>${ctxs.map(c=>`<option ${UI.ctx===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+      <input class="input" id="fq" placeholder="Filter rows…" value="${esc(UI.tq)}" style="width:200px" aria-label="Filter rows">
+      <button class="btn" id="csv" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>Export CSV</button>
     </div>
+    <div class="toolbar">${timeControl('tb-inline')}</div>
+    <div class="tablewrap"><table class="t" id="ftable"><thead><tr>${COLS.map(([k,l])=>`<th scope="col"><button data-k="${k}" aria-label="Sort by ${l}">${l}<span class="faint" data-arrow="${k}"></span></button></th>`).join('')}</tr></thead><tbody></tbody></table></div>
+    <div class="tfoot"><span id="fcount"></span><button class="btn sm" id="more" hidden>Show more</button></div>`;
+    $('#fCtx').onchange=e=>{UI.ctx=e.target.value;vFacts(false)};
+    $('#fq').oninput=e=>{UI.tq=e.target.value;UI.limit=300;vFacts(false)};
+    $$('#ftable th button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;UI.sort={k,d:UI.sort.k===k?-UI.sort.d:1};vFacts(false)});
+    $('#csv').onclick=exportCsv;
+    $('#more').onclick=()=>{UI.limit+=500;vFacts(false)};
+    bindTime(()=>vFacts(false));
+  }
+  $('#stSeg').innerHTML=`<button aria-pressed="${UI.status==='all'}" data-s="all">All <span class="faint">${Object.values(counts).reduce((a,b)=>a+b,0)}</span></button>`+STATUSES.filter(s=>counts[s]).map(s=>`<button aria-pressed="${UI.status===s}" data-s="${s}"><span class="st c-${s}"><i></i></span>${s} <span class="faint">${counts[s]}</span></button>`).join('');
+  $$('#stSeg button').forEach(b=>b.onclick=()=>{UI.status=b.dataset.s;vFacts(false)});
+  $$('[data-arrow]').forEach(s=>s.textContent=s.dataset.arrow===UI.sort.k?(UI.sort.d>0?' ↑':' ↓'):'');
+  const rows=tableRows();
+  $('#ftable tbody').innerHTML=rows.slice(0,UI.limit).map(({f,st})=>`<tr data-id="${f.id}" aria-selected="${sel===f.id}" tabindex="0">
+    <td class="idl">${f.id}</td><td>${esc(f.subject)}</td><td>${esc(f.attribute)}</td>
+    <td class="val" title="${esc(shown(f))}">${esc(shown(f))}${f.pii?' <span class="chip c-merged" title="PII shielded by Parda: '+esc(f.pii)+'">PII</span>':''}</td>
+    <td>${esc(f.context)}</td><td>${stat(st)}</td><td>${chipV(f.verdict)}</td>
+    <td class="mono faint">${d10(f.valid_from)} → ${f.valid_to?d10(f.valid_to):'now'}</td>
+    <td>${esc(f.source)}</td><td><span style="display:inline-flex;gap:6px;align-items:center">${avatar(f.agent)}${esc(f.agent)}<span class="faint">${esc(f.channel)}</span></span></td>
+    <td><div class="conf"><div class="meter" style="--c:${trustColor(f.effective_confidence)}"><i style="width:${Math.round(f.effective_confidence*100)}%"></i></div><span class="mono">${f.effective_confidence.toFixed(2)}</span>${f.needs_reverification&&BELIEVED.has(st)?'<span class="warn" title="Needs re-verification">●</span>':''}</div></td></tr>`).join('')||`<tr><td colspan="${COLS.length}"><div class="empty"><b>No facts match</b>Change the filters or the time.</div></td></tr>`;
+  $('#fcount').textContent=`${Math.min(rows.length,UI.limit)} of ${rows.length} facts${asOf?' · as of '+asOf:''}`;
+  $('#more').hidden=rows.length<=UI.limit;
+  $$('#ftable tbody tr[data-id]').forEach(tr=>{tr.onclick=()=>openFact(+tr.dataset.id);tr.onkeydown=e=>{if(e.key==='Enter')openFact(+tr.dataset.id)}});
+}
+function exportCsv(){
+  const rows=tableRows(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const head=['id','subject','attribute','value','context','status','verdict','valid_from','valid_to','recorded_at','source','agent','channel','confidence','effective_confidence','reason'];
+  const csv=[head.join(',')].concat(rows.map(({f,st})=>[f.id,f.subject,f.attribute,f.value,f.context,st,f.verdict,f.valid_from,f.valid_to,f.recorded_at,f.source,f.agent,f.channel,f.confidence,f.effective_confidence,f.reason].map(q).join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='memorymesh-facts.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+/* ---------- timeline ---------- */
+function vTimeline(fresh){
+  const agents=[...new Set(S.events.map(e=>e.agent))].sort(),acts=[...new Set(S.events.map(e=>e.action))].sort();
+  if(fresh||!$('#evs')){
+    $('#view').innerHTML=`<div class="toolbar">
+      <select class="input" id="evA" style="width:auto" aria-label="Agent"><option value="">All agents</option>${agents.map(a=>`<option ${UI.evAgent===a?'selected':''}>${esc(a)}</option>`).join('')}</select>
+      <div class="seg" role="group" aria-label="Action"><button aria-pressed="${!UI.evAction}" data-a="">All</button>${acts.map(a=>`<button aria-pressed="${UI.evAction===a}" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+      <span class="faint" id="evc" style="margin-left:auto"></span></div><div id="evs"></div>`;
+    $('#evA').onchange=e=>{UI.evAgent=e.target.value;vTimeline(false)};
+    $$('[data-a]').forEach(b=>b.onclick=()=>{UI.evAction=b.dataset.a;$$('[data-a]').forEach(x=>x.setAttribute('aria-pressed',x===b));vTimeline(false)});
+  }
+  const evs=S.events.filter(e=>(!UI.evAgent||e.agent===UI.evAgent)&&(!UI.evAction||e.action===UI.evAction));
+  let day='',html='';
+  for(const e of evs){
+    const d=d10(e.ts);if(d!==day){day=d;html+=`<div class="day">${new Date(d+'T00:00:00Z').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}</div>`}
+    const f=e.fact_id&&byId(e.fact_id);
+    html+=`<div class="ev"><time datetime="${esc(e.ts)}">${esc(String(e.ts).slice(11,19))}</time>${avatar(e.agent)}<div>
+      <div class="who"><b>${esc(e.agent)}</b><span class="tag">${esc(e.channel)}</span><span class="faint">${esc(e.action)}</span>${chipV(e.verdict)}${f?`<button class="link mono" data-fact="${f.id}">#${f.id} ${esc(factLabel(f))} = ${esc(shown(f))}</button>`:''}</div>
+      ${e.reason?`<p>${esc(e.reason)}</p>`:''}</div></div>`;
+  }
+  $('#evs').innerHTML=html||'<div class="empty"><b>No activity</b>Nothing matches these filters.</div>';
+  $('#evc').textContent=`${evs.length} events (latest 500)`;
+  bindFactLinks($('#evs'));
+}
+
+/* ---------- conflicts ---------- */
+function vConflicts(){
+  const q=S.facts.filter(f=>f.status==='quarantined'),st=S.facts.filter(f=>f.status==='stale');
+  const believed=f=>S.facts.find(g=>g.subject===f.subject&&g.attribute===f.attribute&&g.context===f.context&&BELIEVED.has(g.status));
+  const trust=n=>(S.sources.find(s=>s.name===n)||{}).trust;
+  const card=f=>{
+    const b=f.status==='quarantined'?believed(f):null;
+    return `<article class="card cf"><div class="cf-head">${stat(f.status)}<span class="cf-slot">${esc(slotOf(f))}</span><span class="idl" style="margin-left:auto">#${f.id}</span></div>
+    ${f.status==='quarantined'?`<div class="vs">
+      <div class="side-v"><small>Held claim · ${esc(f.source)} (trust ${(trust(f.source)??f.trust).toFixed(2)})</small><b>${esc(shown(f))}</b><span class="muted">${d10(f.valid_from)}</span></div>
+      <span class="arrow">vs</span>
+      <div class="side-v"><small>Current belief${b?' · '+esc(b.source)+' (trust '+(trust(b.source)??b.trust).toFixed(2)+')':''}</small><b>${b?esc(shown(b)):'—'}</b><span class="muted">${b?d10(b.valid_from):''}</span></div></div>`
+    :`<div class="side-v" style="border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--surface-2)"><small class="faint">Value</small><b class="mono" style="display:block;font-size:15px">${esc(shown(f))}</b></div>`}
+    <div class="cf-why">${esc(f.note||f.reason)}</div>
+    <div class="cf-act">${f.status==='quarantined'
+      ?`<button class="btn primary sm" data-acc="${f.id}">Accept claim</button><button class="btn danger sm" data-rej="${f.id}">Reject claim</button>`
+      :`<button class="btn primary sm" data-acc="${f.id}">Re-verify value</button><a class="btn sm" href="#/teach" data-teach="${f.id}">Update value</a>`}
+      <button class="btn ghost sm" data-fact="${f.id}">Inspect</button></div></article>`};
+  $('#view').innerHTML=`
+  <section style="margin-bottom:24px"><div class="toolbar"><h2 style="font-size:14px;margin:0">Held claims</h2><span class="faint">Low-trust contradictions wait here until independent evidence or you decide.</span></div>
+    ${q.length?`<div class="cards">${q.map(card).join('')}</div>`:'<div class="card empty"><b>No held claims</b>Every contradiction has been resolved.</div>'}</section>
+  <section><div class="toolbar"><h2 style="font-size:14px;margin:0">Stale facts</h2><span class="faint">Something they depend on changed. Re-verify or update them.</span></div>
+    ${st.length?`<div class="cards">${st.map(card).join('')}</div>`:'<div class="card empty"><b>Nothing stale</b>All dependencies are consistent.</div>'}</section>`;
+  bindReview($('#view'));bindFactLinks($('#view'));
+  $$('[data-teach]').forEach(a=>a.onclick=()=>{const f=byId(+a.dataset.teach);prefillTeach=f});
+}
+function bindReview(root){
+  $$('[data-acc]',root).forEach(b=>b.onclick=()=>review(+b.dataset.acc,true,b));
+  $$('[data-rej]',root).forEach(b=>b.onclick=()=>review(+b.dataset.rej,false,b));
+}
+async function review(id,accept,btn){
+  if(btn)btn.disabled=true;
+  try{const o=await post('/api/review',{id,accept});
+    toast(accept?`${chipV(o.verdict)} #${id} accepted → #${o.fact_id}`:`${chipV('REJECT')} #${id} rejected, source penalised`);
+    await load(true);
+  }catch(e){toast(esc(e.message),true);if(btn)btn.disabled=false}
+}
+
+/* ---------- privacy (Parda) ---------- */
+// Align a raw value with its Parda-redacted form: literal runs match, tags mark what was removed.
+function alignRedaction(raw,red){
+  const re=/\[([A-Z][A-Z_]*?)_?\d*\]/g,toks=[];let last=0,m;
+  while((m=re.exec(red))){toks.push({lit:red.slice(last,m.index)});toks.push({tag:m[0],kind:m[1]});last=re.lastIndex}
+  toks.push({lit:red.slice(last)});
+  const parts=[];let pos=0;
+  for(let i=0;i<toks.length;i++){
+    const t=toks[i];
+    if('lit' in t){
+      if(!t.lit)continue;
+      const at=raw.indexOf(t.lit,pos);
+      if(at<0)return [{text:raw}];
+      parts.push({text:t.lit});pos=at+t.lit.length;
+    }else{
+      const nxt=toks.slice(i+1).find(x=>'lit' in x&&x.lit);
+      let end=nxt?raw.indexOf(nxt.lit,pos):raw.length;if(end<0)end=raw.length;
+      parts.push({tag:t.tag,kind:t.kind,text:raw.slice(pos,end)});pos=end;
+    }
+  }
+  return parts;
+}
+const KIND_C=k=>({EMAIL:'#38bdf8',PHONE:'#f5a524',PAN:'#fb7a3c',AADHAAR:'#f04438',CARD:'#f04438',CREDIT_CARD:'#f04438',IP:'#2dd4bf',NAME:'#a3e635'})[k]||'#22c3e6';
+function marked(raw,red){return alignRedaction(raw,red).map(p=>p.tag?`<mark class="pii" style="--c:${KIND_C(p.kind)}" title="${esc(p.kind)} → ${esc(p.tag)}">${esc(p.text)}</mark>`:esc(p.text)).join('')}
+function tagged(red){return esc(red).replace(/\[([A-Z][A-Z_]*?)_?\d*\]/g,(m,k)=>`<span class="tagp" style="--c:${KIND_C(k)}">${m}</span>`)}
+function vPrivacy(){
+  const on=S.stats.privacy.startsWith('on');
+  const pf=S.facts.filter(f=>f.pii);
+  const kinds={};for(const f of pf)for(const k of f.pii.split(','))kinds[k]=(kinds[k]||0)+1;
+  const keepTry=$('#pTxt')?.value, keepOut=$('#pOut')?.innerHTML;
+  const th=t=>`<th><span style="padding:9px 12px;display:block">${t}</span></th>`;
+  $('#view').innerHTML=`
+  <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="kpi" style="cursor:default"><span>Shield</span><b style="color:${on?'var(--current)':'var(--ink-3)'}">${on?'On':'Off'}</b><small>${on?'Parda scans every value at ingest':'install Parda to enable'}</small></div>
+    <div class="kpi" style="cursor:default"><span>Values shielded</span><b>${pf.length}</b><small>of ${S.facts.length} facts</small></div>
+    <div class="kpi" style="cursor:default"><span>PII kinds found</span><b>${Object.keys(kinds).length}</b><small>${Object.entries(kinds).map(([k,n])=>esc(k)+' '+n).join(' · ')||'none yet'}</small></div>
+    <div class="kpi" style="cursor:default"><span>Raw values sent to agents</span><b>0</b><small>MCP and HTTP output is scrubbed</small></div>
   </div>
-  ${deps||dents?`<div class="card"><h3>Dependencies</h3>${deps}${dents}</div>`:''}
-  <div class="card"><h3>Lineage (valid time)</h3><table><tr><th>id</th><th>status</th><th>value</th><th>valid</th><th>verdict</th><th>source</th></tr>${lin}</table></div>
-  <div class="card"><h3>Audit trail</h3>${evs||'<span class="muted">no events</span>'}</div>`;
-}
-function renderTimeline(){
-  $('#p-timeline').innerHTML='<h3>Every memory operation (newest first)</h3>'+S.events.map(e=>`<div class="ev"><div class="t">${esc(e.ts)} · 🤖 <b>${esc(e.agent)}</b> via ${esc(e.channel)} · ${esc(e.action)} ${e.fact_id?`<a class="link" onclick="inspect(${e.fact_id});document.querySelector('[data-p=inspect]').click()">#${e.fact_id}</a>`:''}</div>${badge(e.verdict)} ${esc(e.reason||'')}</div>`).join('');
-}
-function renderAgents(){
-  const ag=S.agents.map(a=>`<tr><td>🤖 <b>${esc(a.name)}</b></td><td>${esc(a.channel)}</td><td>${a.ops}</td><td class="muted">${esc(a.last_seen)}</td></tr>`).join('');
-  const src=S.sources.slice().sort((a,b)=>b.trust-a.trust).map(s=>`<tr><td>${esc(s.name)}</td><td style="width:45%"><div class="bar"><i style="width:${Math.round(s.trust*100)}%;background:${s.trust<.4?'#ef4444':s.trust<.7?'#f59e0b':'#22c55e'}"></i></div></td><td>${s.trust.toFixed(2)}</td></tr>`).join('');
-  $('#p-agents').innerHTML=`
-  <div class="card"><h3>Connected agents</h3><table><tr><th>agent</th><th>via</th><th>ops</th><th>last seen</th></tr>${ag||'<tr><td colspan=4 class=muted>none yet</td></tr>'}</table></div>
-  <div class="card"><h3>Learned source trust</h3><div class="muted" style="margin-bottom:6px">Beta(α,β) reputation: corroborated sources gain trust, refuted sources lose it.</div><table>${src}</table></div>
-  <div class="card"><h3>Connect another agent</h3>
-    <div class="muted">Claude Code (MCP)</div><pre>claude mcp add memorymesh -- memorymesh mcp --agent claude-code</pre>
-    <div class="muted">Claude Desktop / Cursor (MCP JSON)</div><pre>{"mcpServers":{"memorymesh":{"command":"memorymesh","args":["mcp","--agent","cursor"]}}}</pre>
-    <div class="muted">Codex CLI (~/.codex/config.toml)</div><pre>[mcp_servers.memorymesh]
-command = "memorymesh"
-args = ["mcp", "--agent", "codex"]</pre>
-    <div class="muted">Any shell agent (CLI)</div><pre>memorymesh --agent my-agent remember server_a python_version 3.13 -c prod -s ops-team --json</pre>
-    <div class="muted">HTTP</div><pre>curl -X POST localhost:7777/api/remember -H 'X-Agent: my-agent' \\
- -d '{"subject":"server_a","attribute":"python_version","value":"3.13","context":"prod"}'</pre>
+  <div class="two" style="margin-top:16px;grid-template-columns:minmax(0,1fr) minmax(300px,440px)">
+    <section class="card"><div class="card-h"><h2>Detected in memory</h2><span class="muted">kept on this machine → what agents receive</span></div>
+      <div class="card-b">${pf.length?`<div class="tablewrap" style="max-height:none"><table class="t pt"><thead><tr>${th('#')}${th('Slot')}${th('Stored locally')}${th('Shared with agents')}${th('Kinds')}</tr></thead><tbody>
+        ${pf.map(f=>`<tr data-id="${f.id}"><td class="idl">${f.id}</td><td class="mono">${esc(f.subject)}.${esc(f.attribute)}</td><td class="val" style="white-space:normal">${marked(f.value,f.redacted)}</td><td class="val" style="white-space:normal">${tagged(f.redacted)}</td><td>${f.pii.split(',').map(k=>`<span class="chip" style="--c:${KIND_C(k)}">${esc(k)}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table></div>`
+      :`<div class="empty"><b>No PII detected yet</b>${on?'When an agent stores an email, phone number, PAN or similar, it shows up here.':'Install Parda (github.com/deadhearth01/parda) and restart the console.'}</div>`}</div></section>
+    <section class="card"><div class="card-h"><h2>Test the shield</h2><span class="muted">runs Parda locally, stores nothing</span></div>
+      <form class="card-b" id="pForm" style="display:grid;gap:10px">
+        <label class="sr" for="pTxt">Text to scan</label>
+        <textarea class="input" id="pTxt" rows="4" placeholder="Reach Ravi at ravi.kumar@gmail.com or 9876543210, PAN ABCDE1234F">${esc(keepTry||'')}</textarea>
+        <div><button class="btn primary" type="submit" ${on?'':'disabled'}>Scan with Parda</button></div>
+        <div id="pOut" class="grid" style="gap:10px">${keepOut||''}</div>
+      </form>
+      <div class="card-b" style="padding-top:0"><p class="faint" style="font-size:12px;margin:0">MemoryMesh keeps the raw value on this machine, so conflict detection stays exact. Every MCP tool result and every non-console API response is scrubbed: values, reasons, notes, lineage and audit inputs.</p></div></section>
   </div>`;
+  $$('tr[data-id]',$('#view')).forEach(tr=>tr.onclick=()=>openFact(+tr.dataset.id));
+  $('#pForm').onsubmit=async e=>{
+    e.preventDefault();const text=$('#pTxt').value;if(!text.trim())return;
+    try{
+      const r=await post('/api/privacy/scan',{text});
+      $('#pOut').innerHTML=r.found?`<div><div class="faint" style="font-size:11.5px;margin-bottom:4px">Detected</div><div class="mono" style="line-height:1.9;font-size:12.5px">${marked(text,r.redacted)}</div></div>
+        <div><div class="faint" style="font-size:11.5px;margin-bottom:4px">An agent would receive</div><pre class="code">${tagged(r.redacted)}</pre></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${r.kinds.map(k=>`<span class="chip" style="--c:${KIND_C(k)}">${esc(k)}</span>`).join('')}</div>`
+      :'<div class="faint">No PII found. This text would be shared as is.</div>';
+    }catch(err){toast(esc(err.message),true)}
+  };
 }
-async function remember(){
+
+/* ---------- agents ---------- */
+let integ=null;
+const SNIPS=[
+  ['Claude Code','claude mcp add --scope user memorymesh -- mm mcp --agent claude-code'],
+  ['Cursor · Claude Desktop · Windsurf · Gemini (JSON)','{"mcpServers":{"memorymesh":{"command":"mm","args":["mcp","--agent","cursor"]}}}'],
+  ['Codex CLI (~/.codex/config.toml)','[mcp_servers.memorymesh]\ncommand = "mm"\nargs = ["mcp", "--agent", "codex"]'],
+  ['Any shell agent','mm --agent my-agent remember server_a python_version 3.13 -c prod -s ops-team --json'],
+  ['HTTP',`curl -X POST ${location.origin}/api/remember \\\n  -H 'Content-Type: application/json' -H 'X-Agent: my-agent' \\\n  -d '{"subject":"server_a","attribute":"python_version","value":"3.13","context":"prod"}'`]];
+function vAgents(fresh){
+  const by={};for(const a of S.agents){const x=by[a.name]||(by[a.name]={name:a.name,ch:[],ops:0,first:a.first_seen,last:a.last_seen,blocked:false});x.ch.push(a.channel);x.ops+=a.ops;x.blocked=x.blocked||a.blocked;if(a.first_seen<x.first)x.first=a.first_seen;if(a.last_seen>x.last)x.last=a.last_seen}
+  const wrote={};for(const f of S.facts)wrote[f.agent]=(wrote[f.agent]||0)+1;
+  const list=Object.values(by).sort((a,b)=>b.last.localeCompare(a.last));
+  const srcs=S.sources.slice().sort((a,b)=>b.trust-a.trust);
+  $('#view').innerHTML=`<div class="ag-grid">
+  <div class="grid">
+    <section class="card"><div class="card-h"><h2>Connected agents</h2><span class="muted">${list.length} known</span></div>
+      <div class="card-b">${list.map(a=>`<div class="ag${a.blocked?' blocked':''}">${avatar(a.name,true)}<div><div class="nm">${esc(a.name)}</div>
+        <div class="meta">${a.ch.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}<span>${a.ops} ops</span><span>${wrote[a.name]||0} facts written</span><span title="${esc(a.last)}">active ${ago(a.last)}</span></div></div>
+        ${a.name==='web-console'?'<span class="faint" style="font-size:12px">this console</span>':`<label class="switch" title="${a.blocked?'Blocked: reads and writes are refused':'Allowed'}"><input type="checkbox" data-block="${esc(a.name)}" ${a.blocked?'':'checked'} aria-label="Allow ${esc(a.name)}">${a.blocked?'Blocked':'Allowed'}</label>`}</div>`).join('')||'<div class="empty"><b>No agents yet</b>Connect one below, or run mm setup.</div>'}</div></section>
+    <section class="card"><div class="card-h"><h2>Integrations on this machine</h2><span class="act"><button class="btn sm ghost" id="checkAll" title="Launch each agent's configured MCP command and run a real handshake">Run health check</button><button class="btn sm primary" id="connectAll">Connect all detected</button></span></div>
+      <div class="card-b" id="integ"><div class="faint">Checking installed agents…</div></div></section>
+  </div>
+  <div class="grid">
+    <section class="card"><div class="card-h"><h2>Source trust</h2><span class="muted">learned from outcomes</span></div>
+      <div class="card-b">${srcs.map(s=>`<div class="trust-row"><span title="α ${s.alpha.toFixed(1)} · β ${s.beta.toFixed(1)}">${esc(s.name)}</span><div class="meter" style="--c:${trustColor(s.trust)}"><i style="width:${Math.round(s.trust*100)}%"></i></div><span class="mono">${s.trust.toFixed(2)}</span></div>`).join('')||'<div class="empty">No sources yet</div>'}
+      <p class="faint" style="font-size:12px;margin:12px 0 0">Corroborated sources gain trust (α + 1). Sources refuted by trusted evidence lose it (β + 2).</p></div></section>
+    <section class="card"><div class="card-h"><h2>Connect manually</h2></div>
+      <div class="card-b">${SNIPS.map(([t,c],i)=>`<div class="snip"><div class="snip-h"><span>${esc(t)}</span><button class="btn sm ghost" data-copy="${i}">Copy</button></div><pre class="code">${esc(c)}</pre></div>`).join('')}</div></section>
+  </div></div>`;
+  $$('[data-block]').forEach(i=>i.onchange=async()=>{
+    const name=i.dataset.block,blocked=!i.checked;
+    try{await post('/api/agents/block',{name,blocked});toast(`${esc(name)} ${blocked?'blocked: its reads and writes are now refused':'allowed again'}`);await load(true)}
+    catch(e){toast(esc(e.message),true);i.checked=!i.checked}});
+  $$('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(SNIPS[+b.dataset.copy][1]);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}catch{toast('Copy failed: select the text instead',true)}});
+  $('#connectAll').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Connecting…';
+    try{const r=await post('/api/integrations/connect',{});integ=r.integrations;drawInteg();
+      toast(r.results.filter(x=>/configured/.test(x.result)).map(x=>esc(x.name)).join(', ')+' ready. Restart them to load the tools.')}
+    catch(err){toast(esc(err.message),true)}b.disabled=false;b.textContent='Connect all detected'};
+  $('#checkAll').onclick=()=>checkInteg(true);
+  if(fresh||!integ)api('/api/integrations').then(r=>{integ=r.integrations;drawInteg();checkInteg(false)}).catch(()=>{$('#integ').innerHTML='<div class="faint">Unavailable</div>'});else drawInteg();
+}
+let checking=false;
+async function checkInteg(loud){
+  if(checking)return;checking=true;const b=$('#checkAll');if(b){b.disabled=true;b.textContent='Checking…'}
+  try{const r=await api('/api/integrations?check=1');integ=r.integrations;drawInteg();
+    if(loud){const bad=integ.filter(i=>i.configured&&!i.health?.ok);toast(bad.length?`${bad.length} integration(s) failed the MCP handshake`:'Every connected agent passed a live MCP handshake',bad.length>0)}}
+  catch(e){if(loud)toast(esc(e.message),true)}
+  checking=false;const b2=$('#checkAll');if(b2){b2.disabled=false;b2.textContent='Run health check'}
+}
+function drawInteg(){
+  const el=$('#integ');if(!el||!integ)return;
+  const hl=i=>{const h=i.health;if(!h||!i.configured)return '';
+    return h.ok?`<small class="health ok" title="${esc(h.command||'')}">✓ MCP handshake ok · ${h.tools.length} tools · ${h.latency_ms} ms</small>`
+      :`<small class="health bad">✕ ${esc(h.error||'handshake failed')}</small>`};
+  el.innerHTML=integ.map(i=>`<div class="integ"><div><b>${esc(i.name)}</b><small title="${esc(i.config)}">${esc(i.config)}</small>${hl(i)}</div>
+   ${i.configured?(i.health&&!i.health.ok?'<span class="chip c-rejected">Broken</span>':'<span class="chip c-current">Connected</span>'):i.installed?'<span class="chip c-quarantined">Installed · not connected</span>':'<span class="chip">Not installed</span>'}</div>`).join('');
+}
+
+/* ---------- ask ---------- */
+let askState={subject:'',attribute:'',context:'',as_of:''},askRes=null;
+function datalists(){
+  const u=k=>[...new Set(S.facts.map(f=>f[k]))].sort();
+  return `<datalist id="dl-s">${u('subject').map(s=>`<option value="${esc(s)}">`).join('')}</datalist><datalist id="dl-a">${u('attribute').map(s=>`<option value="${esc(s)}">`).join('')}</datalist><datalist id="dl-c">${u('context').map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`;
+}
+function vAsk(fresh){
+  if(!fresh&&$('#askForm'))return;
+  $('#view').innerHTML=`${datalists()}<div class="two">
+  <section class="card"><div class="card-h"><h2>Recall a belief</h2></div><form class="card-b form" id="askForm" autocomplete="off">
+    <div class="field"><label for="a-s">Entity</label><input class="input" id="a-s" list="dl-s" required value="${esc(askState.subject)}" placeholder="server_a"></div>
+    <div class="field"><label for="a-a">Attribute</label><input class="input" id="a-a" list="dl-a" required value="${esc(askState.attribute)}" placeholder="python_version"></div>
+    <div class="field"><label for="a-c">Context</label><input class="input" id="a-c" list="dl-c" value="${esc(askState.context)}" placeholder="any"></div>
+    <div class="field"><label for="a-t">As of</label><input class="input" id="a-t" type="date" value="${esc(askState.as_of)}"></div>
+    <div class="full" style="display:flex;gap:8px"><button class="btn primary" type="submit">Recall</button><span class="faint" style="align-self:center;font-size:12px">Leave “As of” empty for now.</span></div>
+  </form></section>
+  <section id="askOut">${askRes?'':'<div class="card empty"><b>Ask about any entity</b>MemoryMesh answers with the current belief, its confidence and provenance, and warns about stale or disputed information.</div>'}</section></div>`;
+  $('#askForm').onsubmit=e=>{e.preventDefault();askState={subject:$('#a-s').value.trim(),attribute:$('#a-a').value.trim(),context:$('#a-c').value.trim(),as_of:$('#a-t').value};doAsk()};
+  if(askRes)drawAsk();
+}
+async function doAsk(){
+  const p=new URLSearchParams();for(const [k,v] of Object.entries(askState))if(v)p.set(k,v);
+  try{askRes=await api('/api/recall?'+p);drawAsk()}catch(e){$('#askOut').innerHTML=`<div class="card empty"><b>Could not recall</b>${esc(e.message)}</div>`}
+}
+function drawAsk(){
+  const r=askRes.data,a=r.answers;
+  const hist=r.history.filter(f=>!['quarantined','rejected','merged'].includes(f.status));
+  const ctxs=[...new Set(hist.map(f=>f.context))];
+  const lo=Math.min(...hist.map(f=>Date.parse(f.valid_from))),now=Date.now(),hi=Math.max(now,...hist.map(f=>Date.parse(f.valid_to||new Date().toISOString())));
+  const X=t=>((t-lo)/((hi-lo)||1)*100).toFixed(2);
+  const mark=r.as_of?`<span class="mark" style="left:${X(Date.parse(r.as_of))}%"></span>`:'';
+  const lanes=ctxs.map(c=>`<div class="lane-l"><span>${esc(c)}</span><div class="lane">${hist.filter(f=>f.context===c).map(f=>{const s=Date.parse(f.valid_from),e=f.valid_to?Date.parse(f.valid_to):now;return `<span class="seg-b c-${f.status==='historical'?'historical':f.status}" data-fact="${f.id}" style="left:${X(s)}%;width:${Math.max(.6,X(e)-X(s))}%" title="#${f.id} ${esc(f.value)} · ${d10(f.valid_from)} → ${f.valid_to?d10(f.valid_to):'now'}">${esc(f.value)}</span>`}).join('')}${mark}</div></div>`).join('');
+  $('#askOut').innerHTML=`<div class="grid">${a.length?a.map(x=>`<section class="card answer">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="cf-slot">${esc(slotOf(x.fact))}</span>${stat(x.fact.status)}${r.as_of?`<span class="chip">as of ${esc(d10(r.as_of))}</span>`:''}<button class="btn sm ghost" style="margin-left:auto" data-fact="${x.fact.id}">Why?</button></div>
+    <div class="big">${esc(x.fact.value)}</div>
+    <div class="facts"><span>confidence <b>${x.effective_confidence.toFixed(2)}</b></span><span>source <b>${esc(x.fact.source)}</b></span><span>by <b>${esc(x.fact.agent)}</b> via ${esc(x.fact.channel)}</span><span>valid <b>${d10(x.fact.valid_from)} → ${x.fact.valid_to?d10(x.fact.valid_to):'now'}</b></span><span>${x.fact.corroborations} corroboration(s)</span></div>
+  </section>`).join(''):'<section class="card empty"><b>No belief for this question</b>Nothing is believed for this slot at that time.</section>'}
+  ${r.warnings.length?`<div class="warns">${r.warnings.map(w=>`<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4M12 17v.5"/></svg>${esc(w)}</div>`).join('')}</div>`:''}
+  ${hist.length?`<section class="card"><div class="card-h"><h2>History in valid time</h2><span class="muted">click a bar to inspect</span></div><div class="card-b"><div class="lanes">${lanes}</div><div class="axis" style="margin-top:6px"><span>${d10(new Date(lo).toISOString())}</span><span>now</span></div></div></section>`:''}
+  <details class="card"><summary class="card-b" style="cursor:pointer">What an agent receives (MCP text)</summary><div class="card-b" style="padding-top:0"><pre class="code">${esc(askRes.text)}</pre></div></details></div>`;
+  bindFactLinks($('#askOut'));
+}
+
+/* ---------- teach ---------- */
+let prefillTeach=null,pvTimer=null;
+function vTeach(fresh){
+  if(!fresh&&$('#tForm'))return;
+  const p=prefillTeach||{};prefillTeach=null;
+  $('#view').innerHTML=`${datalists()}<div class="two">
+  <section class="card"><div class="card-h"><h2>New fact</h2></div><form class="card-b form" id="tForm" autocomplete="off">
+    <div class="field"><label for="t-s">Entity</label><input class="input" id="t-s" list="dl-s" required value="${esc(p.subject||'')}" placeholder="server_a"></div>
+    <div class="field"><label for="t-a">Attribute</label><input class="input" id="t-a" list="dl-a" required value="${esc(p.attribute||'')}" placeholder="python_version"></div>
+    <div class="field full"><label for="t-v">Value</label><input class="input" id="t-v" required placeholder="3.13"></div>
+    <div class="field"><label for="t-c">Context</label><input class="input" id="t-c" list="dl-c" value="${esc(p.context||'')}" placeholder="global"></div>
+    <div class="field"><label for="t-f">Valid from</label><input class="input" id="t-f" type="date"></div>
+    <div class="field"><label for="t-src">Source</label><input class="input" id="t-src" placeholder="ops-team"></div>
+    <div class="field"><label for="t-tr">Trust for a new source</label><input class="input" id="t-tr" type="number" min="0" max="1" step="0.05" placeholder="0.8"></div>
+    <div class="field full"><label for="t-d">Depends on</label><input class="input" id="t-d" placeholder="server_a.python_version@prod, …"><span class="hint">Becomes stale automatically when any of these change.</span></div>
+    <div class="field"><label for="t-ag">Write as agent</label><input class="input" id="t-ag" value="web-console"></div>
+    <div class="field" style="align-content:end"><label class="switch"><input type="checkbox" id="t-m">Multi-valued attribute</label></div>
+    <div class="full" style="display:flex;gap:8px"><button class="btn primary" type="submit">Remember fact</button><button class="btn" type="reset">Clear</button></div>
+  </form></section>
+  <section class="grid"><div class="card predict" id="pv"><b>Verdict preview</b><span class="faint">Fill in entity, attribute and value. MemoryMesh shows what it would decide before anything is stored.</span></div><div id="tOut"></div></section></div>`;
+  const f=$('#tForm');
+  f.oninput=()=>{clearTimeout(pvTimer);pvTimer=setTimeout(preview,250)};
+  f.onreset=()=>setTimeout(()=>{$('#pv').className='card predict';$('#pv').innerHTML='<b>Verdict preview</b><span class="faint">Fill in entity, attribute and value.</span>'},0);
+  f.onsubmit=async e=>{e.preventDefault();const b=claimBody();
+    try{const o=await post('/api/remember',b,{'X-Agent':$('#t-ag').value.trim()||'web-console'});$('#tOut').innerHTML=outcomeCard(o,false);bindFactLinks($('#tOut'));toast(`${chipV(o.verdict)} stored as #${o.fact_id}`);$('#t-v').value='';await load(true);preview()}
+    catch(err){toast(esc(err.message),true)}};
+  if(p.value)setTimeout(()=>$('#t-v').focus(),0);
+}
+function claimBody(){
   const v=id=>$(id).value.trim();
-  const body={subject:v('#f-subject'),attribute:v('#f-attribute'),value:v('#f-value'),context:v('#f-context')||null,valid_from:v('#f-valid')||null,
-    source:v('#f-source')||null,trust:v('#f-trust')?parseFloat(v('#f-trust')):null,depends_on:v('#f-deps')?v('#f-deps').split(',').map(s=>s.trim()):[],multi:$('#f-multi').checked};
-  const r=await fetch('/api/remember',{method:'POST',headers:{'X-Agent':v('#f-agent')||'web-console'},body:JSON.stringify(body)}); const o=await r.json();
-  $('#rememberOut').innerHTML=o.error?`<pre>${esc(o.error)}</pre>`:`<div class="card">${badge(o.verdict)} <b>#${o.fact_id}</b> ${esc(o.slot)} = '${esc(o.value)}'<div style="margin-top:6px">${esc(o.reason)}</div>
-   ${o.superseded?`<div class="muted">#${o.superseded} → historical</div>`:''}${o.cascaded_stale.map(i=>`<div>${badge('STALE')} #${i} cascade</div>`).join('')}${o.rejected.map(i=>`<div>${badge('REJECT')} #${i} refuted</div>`).join('')}${o.promoted.map(i=>`<div>${badge('REPLACE')} #${i} promoted</div>`).join('')}</div>`;
-  await load();
+  return {subject:v('#t-s'),attribute:v('#t-a'),value:v('#t-v'),context:v('#t-c')||null,valid_from:v('#t-f')||null,source:v('#t-src')||null,
+    trust:v('#t-tr')?parseFloat(v('#t-tr')):null,depends_on:v('#t-d')?v('#t-d').split(',').map(s=>s.trim()).filter(Boolean):[],multi:$('#t-m').checked};
 }
-async function recall(){
-  const p=new URLSearchParams();for(const k of ['subject','attribute','context','asof']){const x=$('#r-'+k).value.trim();if(x)p.set(k==='asof'?'as_of':k,x);}
-  const r=await fetch('/api/recall?'+p); const j=await r.json(); $('#recallOut').textContent=j.error||j.text;
+async function preview(){
+  const b=claimBody(),pv=$('#pv');if(!pv)return;
+  if(!b.subject||!b.attribute||!b.value){pv.className='card predict';pv.innerHTML='<b>Verdict preview</b><span class="faint">Fill in entity, attribute and value.</span>';return}
+  try{const o=await post('/api/preview',b,{'X-Agent':$('#t-ag').value.trim()||'web-console'});pv.className='card predict live';pv.innerHTML=outcomeCard(o,true);bindFactLinks(pv)}
+  catch(e){pv.className='card predict';pv.innerHTML=`<b>Would be refused</b><span class="warn">${esc(e.message)}</span>`}
 }
-$('#slider').oninput=()=>{$('#asof').textContent=times[+$('#slider').value];renderGraph();};
-['#ctx','#showHist','#showAgents'].forEach(s=>$(s).onchange=renderGraph);
-load(); setInterval(()=>{if($('#live').checked)load();},2500);
+function outcomeCard(o,dry){
+  const fx=[];
+  if(o.superseded)fx.push(`<div>${stat('historical')} <button class="link mono" data-fact="${o.superseded}">#${o.superseded}</button> becomes history (kept, with an end date)</div>`);
+  for(const i of o.cascaded_stale)fx.push(`<div>${stat('stale')} <button class="link mono" data-fact="${i}">#${i}</button> depends on it and needs re-verification</div>`);
+  for(const i of o.rejected)fx.push(`<div>${stat('rejected')} held claim <button class="link mono" data-fact="${i}">#${i}</button> is refuted; its source loses trust</div>`);
+  for(const i of o.promoted)fx.push(`<div>${stat('merged')} held claim <button class="link mono" data-fact="${i}">#${i}</button> is promoted by independent evidence</div>`);
+  return `<div style="display:grid;gap:10px${dry?'':';padding:16px'}" class="${dry?'':'card'}">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${dry?'<b>Would be</b>':'<b>Stored</b>'} ${chipV(o.verdict)} <span class="cf-slot">${esc(o.slot)} = ${esc(o.value)}</span>${dry?'':`<button class="link mono" data-fact="${o.fact_id}" style="margin-left:auto">#${o.fact_id}</button>`}</div>
+    <div class="cf-why">${esc(o.reason)}</div>${fx.length?`<div class="effects">${fx.join('')}</div>`:''}
+    <div class="faint" style="font-size:12px">source trust ${o.trust.toFixed(2)}${dry?' · nothing has been stored yet':''}</div></div>`;
+}
+
+/* ---------- inspector ---------- */
+async function openFact(id,quiet){
+  sel=id;const dr=$('#drawer');
+  if(!quiet){dr.classList.add('on');$('#scrim').classList.add('on');dr.setAttribute('aria-hidden','false')}
+  $$('#ftable tbody tr').forEach(tr=>tr.setAttribute('aria-selected',+tr.dataset.id===id));
+  if(net&&gN&&gN.get('f'+id))net.selectNodes(['f'+id]);
+  let j;try{j=await api('/api/why?id='+id)}catch(e){dr.innerHTML=`<div class="dr-h"><span class="idl">#${id}</span><button class="btn ghost icon-btn" id="drX" aria-label="Close">✕</button></div><div class="empty">${esc(e.message)}</div>`;$('#drX').onclick=closeFact;return}
+  const d=j.data,f=d.fact,src=d.source||{};
+  const ev=d.events.slice().reverse();
+  dr.innerHTML=`<div class="dr-h"><span class="idl">Fact #${f.id}</span>${stat(f.status)}<button class="btn ghost icon-btn" id="drX" aria-label="Close inspector">✕</button></div>
+  <div class="dr-b">
+    <div><div class="dr-val">${esc(f.value)}</div><div class="dr-slot">${esc(slotOf(f))}</div></div>
+    <div class="why"><span class="lbl">Why it is ${esc(f.status)}</span><div>${chipV(f.verdict)} ${esc(f.reason)}</div>${f.note?`<div class="muted">${esc(f.note)}</div>`:''}${d.needs_reverification?'<div class="warn">Needs re-verification: confidence decayed or something it depends on changed.</div>':''}</div>
+    ${['quarantined','stale'].includes(f.status)?`<div class="dr-act">${f.status==='quarantined'?`<button class="btn primary sm" data-acc="${f.id}">Accept claim</button><button class="btn danger sm" data-rej="${f.id}">Reject claim</button>`:`<button class="btn primary sm" data-acc="${f.id}">Re-verify value</button>`}</div>`:''}
+    <dl class="kv">
+      <dt>Confidence</dt><dd><div class="conf"><div class="meter" style="--c:${trustColor(d.effective_confidence)};width:90px"><i style="width:${Math.round(d.effective_confidence*100)}%"></i></div><span class="mono">${d.effective_confidence.toFixed(2)}</span><span class="faint">stored ${f.confidence.toFixed(2)}</span></div></dd>
+      <dt>Corroborations</dt><dd>${f.corroborations} independent</dd>
+      <dt>Source</dt><dd>${esc(f.source)} <span class="faint">· learned trust ${(src.trust??0).toFixed(2)} (α ${(src.alpha??0).toFixed(1)}, β ${(src.beta??0).toFixed(1)})</span></dd>
+      <dt>Written by</dt><dd><span style="display:inline-flex;gap:6px;align-items:center">${avatar(f.agent)}${esc(f.agent)} <span class="faint">via ${esc(f.channel)}</span></span></dd>
+      <dt>Valid time</dt><dd class="mono">${esc(f.valid_from)} → ${esc(f.valid_to||'now')}</dd>
+      <dt>Recorded</dt><dd class="mono">${esc(f.recorded_at)}</dd>
+      <dt>Last evidence</dt><dd class="mono">${esc(f.last_verified)}</dd>
+      ${f.pii?`<dt>Privacy</dt><dd>Parda found <b>${esc(f.pii)}</b>. Cloud agents receive <span class="mono">${esc(f.redacted)}</span>.</dd>`:''}
+    </dl>
+    ${d.depends_on.length||d.dependents.length?`<div class="sec"><h3>Dependencies</h3><div class="effects">
+      ${d.depends_on.map(x=>`<div>Depends on <span class="mono">${esc(x.slot)}</span> ${x.current.map(c=>`<button class="link mono" data-fact="${c.id}">#${c.id} ${esc(c.value)}</button>`).join(' ')}</div>`).join('')}
+      ${d.dependents.map(x=>`<div>Required by <button class="link mono" data-fact="${x.id}">#${x.id} ${esc(x.subject)}.${esc(x.attribute)}</button> ${stat(x.status)}</div>`).join('')}</div></div>`:''}
+    <div class="sec"><h3>Lineage in valid time</h3><div class="lin">${d.lineage.map(l=>`<button class="${l.id===f.id?'me':''}" data-fact="${l.id}"><span class="idl">#${l.id}</span><span><span class="v">${esc(l.value)}</span><br><span class="d">${d10(l.valid_from)} → ${l.valid_to?d10(l.valid_to):'now'} · ${esc(l.source)}</span></span>${stat(l.status)}</button>`).join('')}</div></div>
+    <div class="sec"><h3>Audit trail</h3>${ev.map(e=>`<div class="ev" style="padding:8px 0;grid-template-columns:24px 1fr">${avatar(e.agent)}<div><div class="who"><b>${esc(e.agent)}</b><span class="tag">${esc(e.channel)}</span><span class="faint">${esc(e.action)}</span>${chipV(e.verdict)}</div><p style="font-size:12px">${esc(e.reason||'')}</p><span class="faint mono" style="font-size:11px">${esc(e.ts)}</span></div></div>`).join('')||'<span class="faint">No events</span>'}</div>
+    <div class="dr-act"><a class="btn sm" href="#/ask" id="askThis">Ask about this slot</a><a class="btn sm" href="#/teach" id="teachThis">Add a newer value</a></div>
+  </div>`;
+  $('#drX').onclick=closeFact;bindFactLinks(dr);bindReview(dr);
+  $('#askThis').onclick=()=>{askState={subject:f.subject,attribute:f.attribute,context:f.context,as_of:''};askRes=null;closeFact();setTimeout(doAsk,50)};
+  $('#teachThis').onclick=()=>{prefillTeach=f;closeFact()};
+  if(!quiet)$('#drX').focus();
+}
+function closeFact(){const dr=$('#drawer');dr.classList.remove('on');$('#scrim').classList.remove('on');dr.setAttribute('aria-hidden','true');sel=null;if(net)net.unselectAll();$$('#ftable tbody tr').forEach(tr=>tr.setAttribute('aria-selected','false'))}
+$('#scrim').onclick=closeFact;
+
+/* ---------- global search ---------- */
+let hits=[],hi=0;
+function doSearch(){
+  const q=$('#q').value.trim().toLowerCase(),box=$('#results');
+  if(!q||!S){box.hidden=true;$('#searchBox').setAttribute('aria-expanded','false');return}
+  const rank=f=>(BELIEVED.has(f.status)?0:f.status==='quarantined'?1:2);
+  hits=S.facts.filter(f=>[f.subject,f.attribute,f.value,f.context,f.source,f.agent].join(' ').toLowerCase().includes(q)).sort((a,b)=>rank(a)-rank(b)||b.id-a.id).slice(0,8);hi=0;
+  box.innerHTML=hits.map((f,i)=>`<button role="option" aria-selected="${i===hi}" data-i="${i}">${stat(f.status)}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(factLabel(f))} = <span class="mono">${esc(shown(f))}</span> <span class="faint">@${esc(f.context)}</span></span><span class="idl">#${f.id}</span></button>`).join('')||'<div class="empty">No matching facts</div>';
+  box.hidden=false;$('#searchBox').setAttribute('aria-expanded','true');
+  $$('#results button').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(+b.dataset.i)});
+}
+function pick(i){const f=hits[i];if(!f)return;$('#results').hidden=true;$('#q').blur();openFact(f.id)}
+$('#q').oninput=doSearch;
+$('#q').onfocus=doSearch;
+$('#q').onblur=()=>setTimeout(()=>{$('#results').hidden=true},120);
+$('#q').onkeydown=e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:-1)+hits.length)%Math.max(1,hits.length);$$('#results button').forEach((b,i)=>b.setAttribute('aria-selected',i===hi))}
+  else if(e.key==='Enter'){e.preventDefault();pick(hi)}else if(e.key==='Escape'){$('#q').value='';$('#q').blur()}};
+
+/* ---------- keyboard + theme ---------- */
+document.addEventListener('keydown',e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if(e.key==='Escape'&&$('#drawer').classList.contains('on')){closeFact();return}
+  if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='/'){e.preventDefault();$('#q').focus()}
+  const keys={g:'graph',f:'facts',t:'timeline',c:'conflicts',a:'agents',o:'overview',p:'privacy'};
+  if(keys[e.key])location.hash='#/'+keys[e.key];
+});
+function setTheme(t){document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='light'?'#f5f6f8':'#0a0b0d';store.set('theme',t);if(view==='graph'&&S)drawGraph()}
+setTheme(store.get('theme',matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+$('#themeBtn').onclick=()=>{setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');if(view==='graph'&&net){net.destroy();net=null;vGraph(true)}};
+
+route();load(true);
+setInterval(()=>{if(live&&!document.hidden)load(false)},2500);
 </script>
 </body>
 </html>

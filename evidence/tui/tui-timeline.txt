@@ -1,0 +1,46 @@
+ ◆ MemoryMesh  conflict-aware agent memory               privacy on (parda) · /var/folders/m4/3x1vbd1x20s9l2w_pcx1qbf80000gn/T/tmp.Wq6Gf7Llx3/mesh.db · as tui · ● live
+ 1 Overview │ 2 Facts 20 │ 3 Graph │ 4 Timeline │ 5 Privacy 4 │ 6 Conflicts 1 │ 7 Agents 9 │ 8 Ask │ 9 Teach
+ agent all (a)   action all (v)
+╭ Timeline · 25 events, newest first ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│── 2026-12-08 ──                                                                                                                                                      │
+│  17:46:43 assistant     mcp     remember  NEW        #20   user_ravi.email@global = ravi.kumar@gmail.com                                                             │
+│  17:46:42 assistant     mcp     remember  COEXIST    #19   user_ravi.diet@weekends = eats chicken                                                                    │
+│  17:46:42 assistant     mcp     remember  NEW        #18   user_ravi.diet@weekdays = vegetarian                                                                      │
+│  17:46:41 assistant     mcp     remember  REPLACE    #17   user_ravi.city@global = hyderabad                                                                         │
+│  17:46:41 assistant     mcp     remember  NEW        #16   user_ravi.city@global = bangalore                                                                         │
+│  17:46:40 email-agent   mcp     remember  REPLACE    #15   server_b.owner@global = alice                                                                             │
+│  17:46:40 slack-ingest  http    remember  QUARANTINE #14   server_b.owner@global = alice                                                                             │
+│  17:46:40 hr-system     http    remember  NEW        #13   server_b.owner@global = bob                                                                               │
+│  17:46:39 slack-ingest  http    remember  QUARANTINE #12   server_a.os@prod = windows-xp                                                                             │
+│  17:46:39 monitoring    http    remember  NEW        #11   server_a.cpu_load@prod = 87%                                                                              │
+│  17:46:38 claude-code   mcp     remember  DUPLICATE  #3    lib_x.compatible_with_server_a@prod = true                                                                │
+│  17:46:38 wiki-sync     mcp     remember  DUPLICATE  #8    server_a.python_version@prod = 3.12.4                                                                     │
+│  17:46:38 wiki-sync     mcp     reject    REJECT     #10   server_a.python_version@prod = 2.7                                                                        │
+│  17:46:38 slack-ingest  http    remember  QUARANTINE #10   server_a.python_version@prod = 2.7                                                                        │
+│  17:46:38 wiki-sync     mcp     remember  BACKFILL   #9    server_a.python_version@prod = 3.9                                                                        │
+│  17:46:37 ops-bot       cli     remember  MODIFY     #8    server_a.python_version@prod = 3.12.4                                                                     │
+│  17:46:37 ci-agent      mcp     remember  COEXIST    #7    server_a.python_version@staging = 3.11                                                                    │
+│  17:46:36 ops-bot       cli     remember  REPLACE    #6    server_a.python_version@prod = 3.12                                                                       │
+│  17:46:36 ops-bot       cli     cascade   STALE      #3    lib_x.compatible_with_server_a@prod = true                                                                │
+│  17:46:36 ops-bot       cli     remember  COEXIST    #5    server_a.installed_packages@prod = pandas                                                                 │
+│  17:46:35 ops-bot       cli     remember  NEW        #4    server_a.installed_packages@prod = numpy                                                                  │
+│  17:46:35 claude-code   mcp     remember  NEW        #3    lib_x.compatible_with_server_a@prod = true                                                                │
+│  17:46:34 wiki-sync     mcp     remember  DUPLICATE  #1    server_a.python_version@prod = 3.10                                                                       │
+│  17:46:34 ops-bot       cli     remember  NEW        #2    server_a.os@prod = ubuntu-22.04                                                                           │
+│  17:46:34 ops-bot       cli     remember  NEW        #1    server_a.python_version@prod = 3.10                                                                       │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+│                                                                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ ↑↓ select · Enter inspect fact · a agent filter · v action filter · / search

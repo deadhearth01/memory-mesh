@@ -1,0 +1,84 @@
+# generated 2026-12-08T17:46:17Z on Darwin arm64 by scripts/evidence.sh
+
+$ mm demo --fresh
+MemoryMesh demo — intentionally conflicting information · privacy on (parda)
+
+[ 1] Ops records Server A's Python version  (agent ops-bot via cli)
+  NEW        #1   server_a.python_version@prod = '3.10'
+             first fact for this slot
+[ 2] Ops records the OS  (agent ops-bot via cli)
+  NEW        #2   server_a.os@prod = 'ubuntu-22.04'
+             first fact for this slot
+[ 3] Wiki says the same thing (independent source)  (agent wiki-sync via mcp)
+  DUPLICATE  #1   server_a.python_version@prod = '3.10'
+             matches current fact #1; corroboration
+[ 4] CI learns lib_x works on Server A (depends on its Python version)  (agent claude-code via mcp)
+  NEW        #3   lib_x.compatible_with_server_a@prod = 'true'
+             first fact for this slot
+[ 5] Numpy installed  (agent ops-bot via cli)
+  NEW        #4   server_a.installed_packages@prod = 'numpy'
+             first fact for this slot
+[ 6] Pandas installed (multi-valued attribute)  (agent ops-bot via cli)
+  COEXIST    #5   server_a.installed_packages@prod = 'pandas'
+             multi-valued attribute: added alongside [numpy]
+[ 7] Server A migrated to Python 3.12  (agent ops-bot via cli)
+  REPLACE    #6   server_a.python_version@prod = '3.12'
+             newer information (valid from 2026-03-04) from 'ops-team' (trust 0.91) supersedes #1 '3.10'; old value kept as history
+             #1 -> historical (kept, valid_to set)
+             CASCADE #3 marked STALE (depends on this slot)
+[ 8] Staging runs 3.11 (different context)  (agent ci-agent via mcp)
+  COEXIST    #7   server_a.python_version@staging = '3.11'
+             context 'staging' differs from existing [prod]; both stay valid in their own context
+[ 9] Patch release 3.12.4  (agent ops-bot via cli)
+  MODIFY     #8   server_a.python_version@prod = '3.12.4'
+             '3.12.4' refines '3.12' (more specific)
+             #6 -> historical (kept, valid_to set)
+[10] Late info: in Nov 2025 it ran 3.9  (agent wiki-sync via mcp)
+  BACKFILL   #9   server_a.python_version@prod = '3.9'
+             event time 2025-11-01 precedes everything known for this slot; stored as history, current belief (#8) unchanged
+[11] Random Slack message claims Python 2.7  (agent slack-ingest via http)
+  QUARANTINE #10  server_a.python_version@prod = '2.7'
+             source 'slack-scraper' (trust 0.30) contradicts #8 backed by 'ops-team' (trust 0.91); held until independently corroborated
+[12] Wiki confirms 3.12.4 -> Slack claim refuted  (agent wiki-sync via mcp)
+  DUPLICATE  #8   server_a.python_version@prod = '3.12.4'
+             matches current fact #8; corroboration
+             REJECT  #10 quarantined claim refuted, its source loses trust
+[13] CI re-verifies lib_x on 3.12.4  (agent claude-code via mcp)
+  DUPLICATE  #3   lib_x.compatible_with_server_a@prod = 'true'
+             re-verified by the same source 'ci-pipeline' (not independent corroboration)
+[14] CPU load sample (volatile: 1-day half-life)  (agent monitoring via http)
+  NEW        #11  server_a.cpu_load@prod = '87%'
+             first fact for this slot
+[15] Slack claims Server A runs Windows XP  (agent slack-ingest via http)
+  QUARANTINE #12  server_a.os@prod = 'windows-xp'
+             source 'slack-scraper' (trust 0.25) contradicts #2 backed by 'ops-team' (trust 0.90); held until independently corroborated
+[16] HR: Server B owned by Bob  (agent hr-system via http)
+  NEW        #13  server_b.owner@global = 'bob'
+             first fact for this slot
+[17] Rumor: Alice owns Server B now  (agent slack-ingest via http)
+  QUARANTINE #14  server_b.owner@global = 'alice'
+             source 'rumor-bot' (trust 0.30) contradicts #13 backed by 'hr-system' (trust 0.90); held until independently corroborated
+[18] Email from Alice confirms ownership (independent)  (agent email-agent via mcp)
+  REPLACE    #15  server_b.owner@global = 'alice'
+             independently corroborated by quarantined claim(s) from [rumor-bot]; combined evidence supersedes #13
+             #13 -> historical (kept, valid_to set)
+             PROMOTE #14 quarantined claim corroborated
+[19] Personal assistant: Ravi lives in Bangalore  (agent assistant via mcp)
+  NEW        #16  user_ravi.city@global = 'bangalore'
+             first fact for this slot
+[20] Ravi moved to Hyderabad  (agent assistant via mcp)
+  REPLACE    #17  user_ravi.city@global = 'hyderabad'
+             newer information (valid from 2026-06-01) from 'chat' (trust 0.80) supersedes #16 'bangalore'; old value kept as history
+             #16 -> historical (kept, valid_to set)
+[21] Ravi is vegetarian on weekdays  (agent assistant via mcp)
+  NEW        #18  user_ravi.diet@weekdays = 'vegetarian'
+             first fact for this slot
+[22] ...but eats chicken on weekends (context, not conflict)  (agent assistant via mcp)
+  COEXIST    #19  user_ravi.diet@weekends = 'eats chicken'
+             context 'weekends' differs from existing [weekdays]; both stay valid in their own context
+[23] Ravi's email (PII -> shielded by Parda)  (agent assistant via mcp)
+  NEW        #20  user_ravi.email@global = 'ravi.kumar@gmail.com'
+             first fact for this slot
+
+Next:  memorymesh recall server_a python_version -c prod   |   memorymesh agents   |   memorymesh serve --open
+

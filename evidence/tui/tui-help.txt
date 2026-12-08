@@ -1,0 +1,46 @@
+ ◆ MemoryMesh  conflict-aware agent memory               privacy on (parda) · /var/folders/m4/3x1vbd1x20s9l2w_pcx1qbf80000gn/T/tmp.Wq6Gf7Llx3/mesh.db · as tui · ● live
+ 1 Overview │ 2 Facts 20 │ 3 Graph │ 4 Timeline │ 5 Privacy 4 │ 6 Conflicts 1 │ 7 Agents 10 │ 8 Ask │ 9 Teach
+╭ Teach a fact ────────────────────────────╮╭ Live verdict preview ────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Entity                                   ││If stored now:   REPLACE   server_a.python_version@prod = 3.13                                                            │
+│   server_a                               ││                                                                                                                          │
+│ Attribute              ╭ Keys · any key closes ────────────────────────────────────────────────────────────────────────────────────────────╮'; old value kept as     │
+│   python_version       │Everywhere                                                                                                         │                         │
+│ Value                  │  1 … 9         Overview · Facts · Graph · Timeline · Privacy · Conflicts · Agents · Ask · Teach                   │                         │
+│   3.13                 │  Tab / Shift+Tabnext / previous view                                                                              │                         │
+│ Context                │  /             search entities, values, sources, agents (#id jumps to a fact)                                     │                         │
+│   prod                 │  [ ]  t  n     time travel: step back / forward, type a date, back to now                                         │                         │
+│ Valid from             │  Enter         inspect the selected fact: why, lineage, dependencies, audit                                       │                         │
+│   —                    │  R             reload now (it also refreshes live when any agent writes)                                          │                         │
+│ Source                 │  ? / q         this help / quit                                                                                   │                         │
+│   ops-team             │                                                                                                                   │                         │
+│ Trust for a new source │Facts                                                                                                              │                         │
+│   —                    │  s c o r e     status filter · context · sort · reverse · export CSV                                              │                         │
+│ Depends on (slot, slot │Graph                                                                                                              │                         │
+│   —                    │  h a c         show history · show agents · context                                                               │                         │
+│                        │Timeline                                                                                                           │                         │
+│ press Enter or i to edi│  a v           filter by agent · by action                                                                        │                         │
+│                        │Privacy                                                                                                            │                         │
+│                        │  s             test the Parda shield on any text (nothing is stored)                                              │                         │
+│                        │Conflicts and inspector                                                                                            │                         │
+│                        │  a x u         accept or re-verify · reject (lowers the source's trust) · update value                            │                         │
+│                        │Agents                                                                                                             │                         │
+│                        │  Space h c     block / allow · live MCP health check · connect all installed agents                               │                         │
+│                        │Ask and Teach                                                                                                      │                         │
+│                        │  ↑↓ Tab →      move between fields · complete a suggestion                                                        │                         │
+│                        │  Enter Esc     recall or store · leave the form                                                                   │                         │
+│                        │                                                                                                                   │                         │
+│                        │                                                                                                                   │                         │
+│                        │                                                                                                                   │                         │
+│                        │                                                                                                                   │                         │
+│                        │                                                                                                                   │                         │
+│                        │                                                                                                                   │                         │
+│                        │                                                                                                                   │                         │
+│                        │                                                                                                                   │                         │
+│                        │                                                                                                                   │                         │
+│                        │                                                                                                                   │                         │
+│                        ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯                         │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+│                                          ││                                                                                                                          │
+╰──────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ Enter / i edit the form · 1-9 views · q quit

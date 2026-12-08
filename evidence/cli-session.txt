@@ -1,0 +1,159 @@
+# generated 2026-12-08T17:46:25Z on Darwin arm64 by scripts/evidence.sh
+
+## Fresh memory: python on server_x changes, a rumour contradicts it, a library depends on it
+
+$ mm --agent ops-bot remember server_x python_version 3.11 -c prod -s ops-team -t 0.9 --at 2026-01-05
+  NEW        #1   server_x.python_version@prod = '3.11'
+             first fact for this slot
+
+$ mm --agent ci remember lib_y compatible_with_server_x true -c prod -s ci-pipeline -t 0.85 -d server_x.python_version@prod --at 2026-01-06
+  NEW        #2   lib_y.compatible_with_server_x@prod = 'true'
+             first fact for this slot
+
+$ mm --agent ops-bot remember server_x python_version 3.11 -c prod -s monitoring -t 0.95 --at 2026-01-07
+  DUPLICATE  #1   server_x.python_version@prod = '3.11'
+             matches current fact #1; corroboration
+
+$ mm --agent rumor remember server_x python_version 2.7 -c prod -s rumor-bot -t 0.2 --at 2026-02-01
+  QUARANTINE #3   server_x.python_version@prod = '2.7'
+             source 'rumor-bot' (trust 0.20) contradicts #1 backed by 'ops-team' (trust 0.90); held until independently corroborated
+
+$ mm --agent ops-bot remember server_x python_version 3.13 -c prod -s ops-team --at 2026-03-01
+  REPLACE    #4   server_x.python_version@prod = '3.13'
+             newer information (valid from 2026-03-01) from 'ops-team' (trust 0.91) supersedes #1 '3.11'; old value kept as history
+             #1 -> historical (kept, valid_to set)
+             CASCADE #2 marked STALE (depends on this slot)
+             REJECT  #3 quarantined claim refuted, its source loses trust
+
+$ mm --agent ops-bot remember server_x python_version 3.12 -c staging -s ops-team --at 2026-03-02
+  COEXIST    #5   server_x.python_version@staging = '3.12'
+             context 'staging' differs from existing [prod]; both stay valid in their own context
+
+$ mm --agent hr remember user_ravi diet vegetarian -c weekdays -s hr-system -t 0.9
+  NEW        #6   user_ravi.diet@weekdays = 'vegetarian'
+             first fact for this slot
+
+$ mm --agent chat remember user_ravi diet eats\ chicken -c weekends -s chat -t 0.8
+  COEXIST    #7   user_ravi.diet@weekends = 'eats chicken'
+             context 'weekends' differs from existing [weekdays]; both stay valid in their own context
+
+## Questions
+
+$ mm recall server_x python_version -c prod
+server_x.python_version@prod  (now)
+  => 3.13  [current] @prod  confidence 0.91  | source 'ops-team' (trust 0.91) via ops-bot/cli | valid 2026-03-01 -> now
+  timeline:
+    #1    historical  3.11                     @prod       2026-01-05 -> 2026-03-01  NEW
+    #3    rejected    2.7                      @prod       2026-02-01 -> now         QUARANTINE
+    #4    current     3.13                     @prod       2026-03-01 -> now         REPLACE
+
+$ mm recall server_x python_version -c prod --as-of 2026-02-15
+server_x.python_version@prod  (as of 2026-02-15)
+  => 3.11  [historical] @prod  confidence 0.95 (1 corroborations)  | source 'ops-team' (trust 0.90) via ops-bot/cli | valid 2026-01-05 -> 2026-03-01
+  timeline:
+    #1    historical  3.11                     @prod       2026-01-05 -> 2026-03-01  NEW
+    #3    rejected    2.7                      @prod       2026-02-01 -> now         QUARANTINE
+    #4    current     3.13                     @prod       2026-03-01 -> now         REPLACE
+
+$ mm recall server_x python_version
+server_x.python_version@*  (now)
+  => 3.13  [current] @prod  confidence 0.91  | source 'ops-team' (trust 0.91) via ops-bot/cli | valid 2026-03-01 -> now
+  => 3.12  [current] @staging  confidence 0.91  | source 'ops-team' (trust 0.91) via ops-bot/cli | valid 2026-03-02 -> now
+  timeline:
+    #1    historical  3.11                     @prod       2026-01-05 -> 2026-03-01  NEW
+    #3    rejected    2.7                      @prod       2026-02-01 -> now         QUARANTINE
+    #4    current     3.13                     @prod       2026-03-01 -> now         REPLACE
+    #5    current     3.12                     @staging    2026-03-02 -> now         COEXIST
+
+$ mm recall user_ravi diet
+user_ravi.diet@*  (now)
+  => vegetarian  [current] @weekdays  confidence 0.90  | source 'hr-system' (trust 0.90) via hr/cli | valid 2026-12-08 -> now
+  => eats chicken  [current] @weekends  confidence 0.80  | source 'chat' (trust 0.80) via chat/cli | valid 2026-12-08 -> now
+  timeline:
+    #6    current     vegetarian               @weekdays   2026-12-08 -> now         NEW
+    #7    current     eats chicken             @weekends   2026-12-08 -> now         COEXIST
+
+$ mm conflicts
+#2    [stale] lib_y.compatible_with_server_x@prod = 'true' (source ci-pipeline) — upstream server_x.python_version@prod changed to '3.13' (#4); needs re-verification
+
+$ mm why 4
+#4 server_x.python_version@prod = '3.13'
+  status      current
+  verdict     REPLACE — newer information (valid from 2026-03-01) from 'ops-team' (trust 0.91) supersedes #1 '3.11'; old value kept as history
+  provenance  source 'ops-team' (learned trust 0.91) · written by agent 'ops-bot' via cli · recorded 2026-12-08T17:46:27Z
+  validity    2026-03-01T00:00:00Z -> now
+  confidence  0.91 (effective 0.91), corroborations 0
+  lineage (valid time):
+      #1 historical  '3.11'  2026-01-05 -> 2026-03-01  [NEW by ops-team]
+      #3 rejected    '2.7'  2026-02-01 -> now  [QUARANTINE by rumor-bot]
+    * #4 current     '3.13'  2026-03-01 -> now  [REPLACE by ops-team]
+  required by #2 lib_y.compatible_with_server_x [stale]
+
+$ mm why 2
+#2 lib_y.compatible_with_server_x@prod = 'true'
+  status      stale
+  verdict     NEW — first fact for this slot
+  note        upstream server_x.python_version@prod changed to '3.13' (#4); needs re-verification
+  provenance  source 'ci-pipeline' (learned trust 0.85) · written by agent 'ci' via cli · recorded 2026-12-08T17:46:26Z
+  validity    2026-01-06T00:00:00Z -> now
+  confidence  0.85 (effective 0.85), corroborations 0
+  lineage (valid time):
+    * #2 stale       'true'  2026-01-06 -> now  [NEW by ci-pipeline]
+  depends on  server_x.python_version@prod
+
+$ mm search python
+#4    server_x.python_version@prod                 '3.13' [current] conf 0.91
+#5    server_x.python_version@staging              '3.12' [current] conf 0.91
+
+$ mm facts --all
+id    status      slot                                         value                  conf   source         valid
+2     stale       lib_y.compatible_with_server_x@prod          true                   0.85   ci-pipeline    2026-01-06 -> now
+1     historical  server_x.python_version@prod                 3.11                   0.95   ops-team       2026-01-05 -> 2026-03-01
+3     rejected    server_x.python_version@prod                 2.7                    0.20   rumor-bot      2026-02-01 -> now
+4     current     server_x.python_version@prod                 3.13                   0.91   ops-team       2026-03-01 -> now
+5     current     server_x.python_version@staging              3.12                   0.91   ops-team       2026-03-02 -> now
+6     current     user_ravi.diet@weekdays                      vegetarian             0.90   hr-system      2026-12-08 -> now
+7     current     user_ravi.diet@weekends                      eats chicken           0.80   chat           2026-12-08 -> now
+
+$ mm log
+2026-12-08T17:46:26Z ops-bot        cli   remember  NEW        #1 first fact for this slot
+2026-12-08T17:46:26Z ci             cli   remember  NEW        #2 first fact for this slot
+2026-12-08T17:46:26Z ops-bot        cli   remember  DUPLICATE  #1 matches current fact #1; corroboration
+2026-12-08T17:46:27Z rumor          cli   remember  QUARANTINE #3 source 'rumor-bot' (trust 0.20) contradicts #1 backed by 'ops-team' (trust 0.90); held until independently corroborated
+2026-12-08T17:46:27Z ops-bot        cli   reject    REJECT     #3 refuted by trusted evidence #4; source 'rumor-bot' penalised
+2026-12-08T17:46:27Z ops-bot        cli   cascade   STALE      #2 upstream server_x.python_version@prod changed to '3.13' (#4); needs re-verification
+2026-12-08T17:46:27Z ops-bot        cli   remember  REPLACE    #4 newer information (valid from 2026-03-01) from 'ops-team' (trust 0.91) supersedes #1 '3.11'; old value kept as history
+2026-12-08T17:46:27Z ops-bot        cli   remember  COEXIST    #5 context 'staging' differs from existing [prod]; both stay valid in their own context
+2026-12-08T17:46:28Z hr             cli   remember  NEW        #6 first fact for this slot
+2026-12-08T17:46:28Z chat           cli   remember  COEXIST    #7 context 'weekends' differs from existing [weekdays]; both stay valid in their own context
+2026-12-08T17:46:28Z cli-user       cli   recall               #4 
+2026-12-08T17:46:28Z cli-user       cli   recall               #1 
+2026-12-08T17:46:28Z cli-user       cli   recall               #4 
+2026-12-08T17:46:28Z cli-user       cli   recall               #6 
+
+$ mm stats
+{
+  "agents": 6,
+  "by_status": {
+    "current": 4,
+    "historical": 1,
+    "rejected": 1,
+    "stale": 1
+  },
+  "by_verdict": {
+    "COEXIST": 2,
+    "DUPLICATE": 1,
+    "NEW": 3,
+    "QUARANTINE": 1,
+    "REJECT": 1,
+    "REPLACE": 1,
+    "STALE": 1
+  },
+  "db": "$TMP/cli.db",
+  "entities": 3,
+  "events": 14,
+  "facts": 7,
+  "pii_shielded": 0,
+  "privacy": "on (parda)"
+}
+

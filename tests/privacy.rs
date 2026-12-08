@@ -39,3 +39,57 @@ fn pii_is_shielded_from_cloud_agents_but_reasoned_on_locally() {
     .unwrap();
     assert_eq!(again.verdict, engine::Verdict::Duplicate);
 }
+
+#[test]
+fn attribute_context_lets_parda_catch_identifiers() {
+    if !privacy::enabled() {
+        eprintln!("parda not installed: skipping");
+        return;
+    }
+    let c = db::open_memory().unwrap();
+    // (attribute, value, expected PII kind or "" for none)
+    let cases = [
+        ("email", "priya.sharma@example.com", "EMAIL"),
+        ("phone", "+91 98765 43210", "PHONE"),
+        ("pan_number", "ABCDE1234F", "PAN"),
+        ("aadhaar", "2345 6789 0123", "AADHAAR"),
+        ("card", "4111 1111 1111 1111", "CARD"),
+        ("python_version", "3.12.4", ""),
+        ("os", "ubuntu-22.04", ""),
+        ("diet", "vegetarian", ""),
+    ];
+    for (i, (attr, value, kind)) in cases.iter().enumerate() {
+        let o = engine::remember(
+            &c,
+            &engine::Claim {
+                subject: format!("person_{i}"),
+                attribute: attr.to_string(),
+                value: value.to_string(),
+                ..Default::default()
+            },
+            "codex",
+            "mcp",
+        )
+        .unwrap();
+        let f = db::fact(&c, o.fact_id).unwrap().unwrap();
+        assert_eq!(f.value, *value, "raw value kept locally");
+        if kind.is_empty() {
+            assert!(
+                f.pii.is_none(),
+                "{attr}={value} wrongly flagged as {:?}",
+                f.pii
+            );
+            assert_eq!(f.shared_value(), *value);
+        } else {
+            assert!(
+                f.pii.as_deref().unwrap_or("").contains(kind),
+                "{attr}={value}: expected {kind}, got {:?}",
+                f.pii
+            );
+            assert!(
+                !f.shared_value().contains(value),
+                "{attr}: raw value shared"
+            );
+        }
+    }
+}
