@@ -12,7 +12,20 @@ One Rust binary (`memorymesh`, short alias **`mm`**): **CLI** · **MCP server** 
 
 ![MemoryMesh: conflict-aware memory for AI agents](docs/images/memorymesh-cover.png)
 
-**Demo video (2:51):** [`submissions/MemoryMesh-demo.mp4`](submissions/MemoryMesh-demo.mp4) · **Deck:** [`submissions/MemoryMesh-SNH26-deck.pdf`](submissions/MemoryMesh-SNH26-deck.pdf) · **Evidence:** [`evidence/`](evidence/)
+## Demo video
+
+[![Watch the MemoryMesh demo (2:51)](docs/images/demo-thumbnail.jpg)](submissions/MemoryMesh-demo.mp4)
+
+**[▶ Watch the demo (2:51, 1080p)](submissions/MemoryMesh-demo.mp4)** · **[Deck (PDF)](submissions/MemoryMesh-SNH26-deck.pdf)** · **[Evidence](evidence/)**
+
+![Preview: the web console zooms in on a conflict and a live verdict](docs/images/demo-preview.gif)
+
+**In one minute:** coding agents forget everything between sessions, and a naive memory fills up with contradictions (an old Python version, a rumour from a chat bot, a fact true only on weekends). MemoryMesh sits between every agent and one shared local memory. Each new claim goes through a deterministic decision engine that decides whether it is new, a duplicate, a refinement, a replacement, a scoped coexistence, a backfill of history, or a contradiction to hold in quarantine. History is never lost, every belief explains itself, PII never leaves the machine, and `mm setup` makes it the default memory of Claude Code, Codex, Gemini CLI, Cursor, Windsurf and Claude Desktop.
+
+| | |
+|---|---|
+| **10 / 10** on the conflict benchmark (latest-wins 4 / 10, append-only 0 / 10) | **20,000+** claims per second, **0.019 ms** per recall |
+| **6 / 6** agents verified by a live MCP handshake (`mm doctor`) | **65** automated tests · **0** LLM calls in the engine |
 
 ---
 
