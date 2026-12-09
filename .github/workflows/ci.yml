@@ -14,7 +14,18 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
+      # The repository uses SHA-256 object IDs, which actions/checkout cannot fetch yet,
+      # so clone with plain git (the repository is public).
+      - name: Checkout
+        shell: bash
+        run: |
+          git clone --no-checkout "https://github.com/${{ github.repository }}.git" .
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "pull/${{ github.event.number }}/head:pr"
+            git checkout pr
+          else
+            git checkout "${{ github.sha }}"
+          fi
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
