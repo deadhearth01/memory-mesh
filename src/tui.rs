@@ -1989,7 +1989,7 @@ impl App {
                     .collect()
             })
             .unwrap_or_default();
-        verdicts.sort_by(|a, b| b.1.cmp(&a.1));
+        verdicts.sort_by_key(|v| std::cmp::Reverse(v.1));
         let max = verdicts.first().map(|v| v.1).unwrap_or(1) as f64;
         let w = vm.width.saturating_sub(22) as usize;
         let lines: Vec<Line> = verdicts

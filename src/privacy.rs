@@ -172,7 +172,7 @@ impl Redactor {
     }
 
     fn finish(mut pairs: Vec<(String, String)>) -> Redactor {
-        pairs.sort_by(|a, b| b.0.len().cmp(&a.0.len()));
+        pairs.sort_by_key(|p| std::cmp::Reverse(p.0.len()));
         pairs.dedup();
         Redactor { pairs }
     }

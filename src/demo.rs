@@ -532,11 +532,10 @@ pub fn bench(scale: usize) -> Res<()> {
     let latest_wins = |s: &str, a: &str| -> Option<String> {
         steps
             .iter()
-            .filter(|st| {
+            .rfind(|st| {
                 engine::norm_key(&st.claim.subject) == s
                     && engine::norm_key(&st.claim.attribute) == a
             })
-            .next_back()
             .map(|st| st.claim.value.clone())
     };
     let append_only = |s: &str, a: &str| -> Vec<String> {
